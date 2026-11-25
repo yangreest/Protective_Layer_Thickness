@@ -3,7 +3,6 @@ package com.example.gtj_sd_dg240.activity.about;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.View;
 
 import com.blankj.utilcode.util.SPUtils;
@@ -27,13 +26,13 @@ public class AboutUsActivity extends BaseActivity<ActAboutUsBinding> {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding.navigationBar.setTitleText("系统设置");
-        binding.ivThemeSelected.setImageResource(TextUtils.equals(StaticConstant.APP_DEFAULT, StaticConstant.APP_GTJ) ? R.mipmap.icon_single_selected_blue : R.mipmap.icon_single_selected);
+        binding.ivThemeSelected.setImageResource(R.mipmap.icon_single_selected);
         initBatteryReceiver(binding.navigationBar);
         binding.btnCancel.setOnClickListener(this::onViewClicked);
         binding.btnConnect.setOnClickListener(this::onViewClicked);
         binding.btnCalibration.setOnClickListener(this::onViewClicked);
         binding.btnMetering.setOnClickListener(this::onViewClicked);
-        binding.tvTime.setText("202604141318");
+        binding.tvTime.setText("202611111247");
         if (StaticConstant.isNeutral) {
             binding.layoutAboutUs.setVisibility(View.GONE);
         } else {

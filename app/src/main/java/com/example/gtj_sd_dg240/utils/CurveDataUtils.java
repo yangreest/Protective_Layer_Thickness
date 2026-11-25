@@ -12,11 +12,6 @@ import java.util.List;
 
 public class CurveDataUtils {
 
-    /**
-     * 生成导出数据
-     *
-     * @param diameter ：直径
-     */
     public static String queryCurveListString(StandardCurveBeanDao curveDao, String diameter) {
         List<StandardCurveBean> curveBeanList = curveDao.queryBuilder().where(StandardCurveBeanDao.Properties.Diameter.eq(diameter)).orderAsc(StandardCurveBeanDao.Properties.Thickness).list();
         StringBuilder sbd = new StringBuilder();

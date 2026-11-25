@@ -1,6 +1,5 @@
 package com.example.gtj_sd_dg240.model;
 
-
 import com.example.gtj_sd_dg240.storage.CurveDoubleConverter;
 
 import org.greenrobot.greendao.annotation.Convert;

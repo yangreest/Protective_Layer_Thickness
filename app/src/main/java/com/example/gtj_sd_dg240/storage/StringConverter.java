@@ -8,7 +8,6 @@ import java.util.List;
 
 public class StringConverter implements PropertyConverter<List<String>, String> {
 
-
     @Override
     public List<String> convertToEntityProperty(String databaseValue) {
         if (databaseValue == null) {

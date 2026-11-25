@@ -31,11 +31,6 @@ public class BytesConversion {
         return data3;
     }
 
-    /**
-     * @param number int
-     * @param length byte字节
-     * @return string
-     */
     public static String intToBytes(int number, int length) {
         length *= 3;
         sbd.delete(0, sbd.length());
@@ -72,12 +67,6 @@ public class BytesConversion {
         }
     }
 
-    /**
-     * 整数转换byte数组
-     *
-     * @param num    整数
-     * @param length 字节长度
-     */
     public static byte[] intTobytes(int num, int length) {
 
         byte[] bytes = new byte[length];
@@ -88,22 +77,10 @@ public class BytesConversion {
         return bytes;
     }
 
-    /**
-     * 字符串转换byte数组
-     *
-     * @param conent  内容
-     * @param charset 编码方式
-     */
     public static byte[] stringTobytes(String conent, String charset) throws UnsupportedEncodingException {
         return conent.getBytes(charset);
     }
 
-    /**
-     * 字节流转16位有符号整数
-     *
-     * @param src    字节流
-     * @param offset 起始索引
-     */
     public static short readShort(byte[] src, int offset) {
         int result = 0;
         byte[] newbt = new byte[2];
@@ -116,9 +93,6 @@ public class BytesConversion {
         return buffer.getShort();
     }
 
-    /**
-     * byte数组转换32位有符号整数
-     */
     public static int readInt(byte[] src, int offset) {
 
         int result = 0;
@@ -132,9 +106,6 @@ public class BytesConversion {
         return buffer.getInt();
     }
 
-    /**
-     * char转换成byte[]
-     */
     public static byte[] charToByte(char c) {
         byte[] b = new byte[2];
         b[0] = (byte) ((c & 0xFF00) >> 8);
@@ -142,9 +113,6 @@ public class BytesConversion {
         return b;
     }
 
-    /**
-     * 数字转换byte数组，个十百千每位一个字节，低位在前高位在后
-     */
     public static byte[] numTobytes(int num) {
         byte[] numbytes = new byte[4];
         int g = num % 10;
@@ -159,9 +127,6 @@ public class BytesConversion {
         return numbytes;
     }
 
-    /**
-     * 数字转换byte数组，个十百千每位一个字节，低位在前高位在后
-     */
     public static byte[] numTobytesTwo(int num) {
         byte[] numbytes = new byte[2];
         int g = num % 10;
@@ -173,10 +138,6 @@ public class BytesConversion {
         return numbytes;
     }
 
-
-    /**
-     * byte数组转换数字，个十百千每位一个字节，低位在前高位在后
-     */
     public static int bytesTonum(byte[] bytes) {
         int g = bytes[0] & 0xff;
         int s = bytes[1] & 0xff;
@@ -186,10 +147,6 @@ public class BytesConversion {
         return g + s * 10 + b * 100 + q * 1000;
     }
 
-
-    /**
-     * 从数据包内容中获得一个整数值(低位在前，高位在后)。
-     */
     public static byte[] readByte(int num, int length) {
         byte[] result = new byte[length];
 
@@ -204,9 +161,6 @@ public class BytesConversion {
         return result;
     }
 
-    /**
-     * 字符串（16进制类型）转byte
-     */
     private static byte[] strToBytes2(String str) {
         int size = str.length();
         String[] array = new String[size];
@@ -226,16 +180,10 @@ public class BytesConversion {
         }
     }
 
-    /**
-     * double转16进制字符串（）
-     */
     private static String double2Hex(double dou) {
         return Long.toHexString(Double.doubleToLongBits(dou));
     }
 
-    /**
-     * 十六进制字符串转字节流
-     */
     public static byte[] hexStrToBytes(String hexStr) {
         if (hexStr == null || hexStr.equals("")) {
             return null;
@@ -258,10 +206,6 @@ public class BytesConversion {
         return bytes;
     }
 
-
-    /**
-     * 字节流转十六进制字符
-     */
     public static String bytesToHexStr(byte[] b) {
         StringBuilder buffer = new StringBuilder();
         for (int i = 0; i < b.length; i++) {
@@ -274,9 +218,6 @@ public class BytesConversion {
         return buffer.toString();
     }
 
-    /**
-     * 字节流转十六进制字符
-     */
     public static String bytesToHexStr(byte[] b, String split) {
         StringBuffer buffer = new StringBuffer();
         for (int i = 0; i < b.length; i++) {
@@ -289,9 +230,6 @@ public class BytesConversion {
         return buffer.toString();
     }
 
-    /**
-     * 字节流转换文本
-     */
     public static String bytesToText(byte[] bytes, int begin, int len, String chartset) {
         byte[] bts = new byte[len];
         int j = 0;
@@ -309,10 +247,6 @@ public class BytesConversion {
         return s;
     }
 
-
-    /**
-     * 截取byte数组
-     */
     public static byte[] sub(byte[] bytes, int begin, int length) {
         if (bytes.length < begin + length) {
             return new byte[0];
@@ -321,9 +255,6 @@ public class BytesConversion {
         return result;
     }
 
-    /**
-     * 截取String数组
-     */
     public static String[] sub(String[] bytes, int begin, int length) {
         if (bytes.length < begin + length) {
             return new String[0];
@@ -332,13 +263,6 @@ public class BytesConversion {
         return result;
     }
 
-    /**
-     * 将byte数组插入到目标byte数组中
-     *
-     * @param bytes 目标byte数组
-     * @param in    要插入的byte数组
-     * @param begin 插入的起始索引（目标数组的）
-     */
     public static void insert(byte[] bytes, byte[] in, int begin) {
         if (bytes.length < in.length + begin) {
             throw new RuntimeException("插入数组超出长度");
@@ -347,17 +271,11 @@ public class BytesConversion {
         System.arraycopy(in, 0, bytes, begin, in.length);
     }
 
-    /**
-     * 16进制转2进制
-     */
     public static String hexStringToByte(String hex) {
         int i = Integer.parseInt(hex, 16);
         return Integer.toBinaryString(i);
     }
 
-    /**
-     * 16进制转10进制
-     */
     public static int hex2decimal(String hex) {
         return Integer.parseInt(hex, 16);
     }

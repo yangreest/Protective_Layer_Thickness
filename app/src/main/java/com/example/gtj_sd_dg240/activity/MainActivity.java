@@ -36,7 +36,6 @@ import com.example.gtj_sd_dg240.utils.PermissionUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-
 @SuppressLint("SetTextI18n")
 public class MainActivity extends BaseMainActivity<ActivityMainBinding> {
     @Override
@@ -59,7 +58,6 @@ public class MainActivity extends BaseMainActivity<ActivityMainBinding> {
         startupPage();
         insertConfig();
         inputAllData();
-//        aaa();
     }
 
     @Override
@@ -70,12 +68,8 @@ public class MainActivity extends BaseMainActivity<ActivityMainBinding> {
 
     private void startupPage() {
         if (!StaticConstant.isNeutral) {
-            if (TextUtils.equals(StaticConstant.APP_DEFAULT, StaticConstant.APP_GTJ)) {
-                binding.tvName.setText(getString(R.string.app_name) + "  " + getString(R.string.app_name_zh));
-            } else {
-                if (SystemClock.elapsedRealtime() < 40000) {
-                    startActivity(new Intent(this, StartActivity.class));
-                }
+            if (SystemClock.elapsedRealtime() < 40000) {
+                startActivity(new Intent(this, StartActivity.class));
             }
         }
     }
@@ -101,7 +95,6 @@ public class MainActivity extends BaseMainActivity<ActivityMainBinding> {
         }
         return super.onKeyDown(keyCode, event);
     }
-
 
     public void onViewClicked(View view) {
         Intent intent;
@@ -244,7 +237,6 @@ public class MainActivity extends BaseMainActivity<ActivityMainBinding> {
                     sb.append("\ndescribe : ");
                     sb.append("无法获取有效定位依据导致定位失败，一般是由于手机的原因，处于飞行模式下一般会造成这种结果，可以试着重启手机");
                 }
-//                Logger.d(sb);
             }
         }
 
@@ -253,12 +245,6 @@ public class MainActivity extends BaseMainActivity<ActivityMainBinding> {
             super.onConnectHotSpotMessage(s, i);
         }
 
-        /**
-         * 回调定位诊断信息，开发者可以根据相关信息解决定位遇到的一些问题
-         * @param locType 当前定位类型
-         * @param diagnosticType 诊断类型（1~9）
-         * @param diagnosticMessage 具体的 诊断信息释义
-         */
         @Override
         public void onLocDiagnosticMessage(int locType, int diagnosticType, String diagnosticMessage) {
             super.onLocDiagnosticMessage(locType, diagnosticType, diagnosticMessage);
@@ -300,7 +286,6 @@ public class MainActivity extends BaseMainActivity<ActivityMainBinding> {
                     sb.append("\n").append(diagnosticMessage);
                 }
             }
-//            ToastUtils.showShort(sb);
         }
     };
 
@@ -354,9 +339,6 @@ public class MainActivity extends BaseMainActivity<ActivityMainBinding> {
         GreenDaoHelper.getDaoSession().getConfigBeanDao().insertOrReplace(configBean);
     }
 
-    /**
-     * 导入
-     */
     private void inputAllData() {
         //导入数据
         List<RebarMinMaxBean> minMaxBeanList = ExportMinMaxBeanUtils.getRebarMinMaxBeanList(this, "RebarMinMax.csv");
@@ -373,9 +355,6 @@ public class MainActivity extends BaseMainActivity<ActivityMainBinding> {
         }
         //存储
         minMaxBeanDao.insertOrReplaceInTx(minMaxBeanList);
-        //查询
-//        int size = minMaxBeanDao.loadAll().size();
-//        ToastUtils.showShort("导入成功，" + size);
     }
 
     private void aaa() {
@@ -392,55 +371,6 @@ public class MainActivity extends BaseMainActivity<ActivityMainBinding> {
         spaces.add(new int[]{35, 65});
         spaces.add(new int[]{40, 80});
         spaces.add(new int[]{50, 100});
-        //
-        //10
-//        Log.e("====", "================================= 10");
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{52, 58});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{57, 61});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{60, 107});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{0, 0});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{57, 106});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{57, 109});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{57, 70});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{45, 57});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{43, 53});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{53, 57});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{48, 57});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{54, 58});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{53, 54});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{32, 92});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{41, 76});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{38, 84});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{55, 61});
-//        //
-//        //14
-//        Log.e("====", "================================= 14");
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{71, 73});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{74, 92});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{30, 68});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{0, 0});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{29, 69});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{66, 68});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{65, 68});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{65, 94});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{91, 95});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{48, 93});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{48, 49});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{49, 50});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{49, 89});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{40, 98});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{40, 50});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{51, 54});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{47, 96});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{60, 80});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{67, 73});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{39, 50});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{40, 49});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{41, 52});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{53, 61});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{53, 61});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{56, 67});
-//        ComputeUtils.findMatchingSpaces(spaces, new double[]{61, 66});
         Log.e("========", "========================START===");
         for (int i = 20; i < 120; i++) {
             int ss = 80;

@@ -6,14 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ComputeUtils {
-    /**
-     * 计算第三边
-     *
-     * @param a：第一条边
-     * @param b：第二条边
-     * @param angleDegrees：夹角度数
-     * @return 第三条边
-     */
+
     public static double calculateThirdSide(double a, double b, double angleDegrees) {
         // 将角度转换为弧度
         double angleRadians = Math.toRadians(angleDegrees);
@@ -33,9 +26,6 @@ public class ComputeUtils {
         Log.e("====", "==== " + string);
     }
 
-    /**
-     * 根据数据找到匹配的空间索引
-     */
     public static List<int[]> findMatchingSpaces(List<int[]> spaces, double[] input) {
         List<int[]> matchingIndices = new ArrayList<>();
 
@@ -60,9 +50,6 @@ public class ComputeUtils {
         return matchingIndices;
     }
 
-    /**
-     * 判断数据是否匹配空间
-     */
     private static boolean isMatch(double x, double y, int spaceX, int spaceY) {
         if (spaceX == 35 && spaceY == 35) {
             if (x < 35 && y <= 45) {

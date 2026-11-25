@@ -2,9 +2,6 @@ package com.example.gtj_sd_dg240.utils;
 
 import java.util.concurrent.locks.ReentrantLock;
 
-/**
- * 去掉3个最小去掉3个最大，剩余4个求平均值
- */
 public class Optimized10ElementTrimmedMeanUtils {
     private static final int SIZE = 6;
     private static final int TRIM = 2;
@@ -19,9 +16,6 @@ public class Optimized10ElementTrimmedMeanUtils {
     private double cachedAverage = 0.0;
     private boolean cacheValid = false;
 
-    /**
-     * 针对10个元素的特殊优化排序
-     */
     private void optimizedSort4Trim(double[] arr) {
         // 网络排序算法或手动展开循环
         // 这里使用插入排序优化版（针对小数组）
@@ -38,9 +32,6 @@ public class Optimized10ElementTrimmedMeanUtils {
         }
     }
 
-    /**
-     * 优化的修剪平均值计算
-     */
     private double calculateOptimizedTrimmedMean() {
         if (!full) return 0.0;
 
@@ -80,16 +71,9 @@ public class Optimized10ElementTrimmedMeanUtils {
 
         // 计算中间4个值的和
         double sum = copy[2] + copy[3];
-//        double sum = copy[3] + copy[4] + copy[5] + copy[6];
         return sum / MIDDLE_COUNT;
     }
 
-    /**
-     * 去掉3个最小去掉3个最大，剩余4个求平均值
-     *
-     * @param value ：信号
-     * @return 中间4个平均值
-     */
     public double addValue(double value) {
         lock.lock();
         try {

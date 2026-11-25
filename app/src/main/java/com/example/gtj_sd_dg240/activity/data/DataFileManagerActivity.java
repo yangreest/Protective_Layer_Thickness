@@ -41,9 +41,6 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
-/**
- * 数据管理
- */
 @SuppressLint({"SetTextI18n", "NotifyDataSetChanged"})
 public class DataFileManagerActivity extends BaseActivity<ActDataFileManagerBinding> {
     private ProjectListAdapter projectListAdapter;
@@ -243,7 +240,6 @@ public class DataFileManagerActivity extends BaseActivity<ActDataFileManagerBind
                 return;
             }
             showUploadDialog();
-//            ToastUtils.showShort("暂无上传功能");
         } else if (view.getId() == R.id.btn_export) {
             if (treatZoneIdSet.isEmpty()) {
                 ToastUtils.showShort("暂无可导出的数据");

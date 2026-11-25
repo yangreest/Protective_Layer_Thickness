@@ -37,7 +37,6 @@ public class StyleAlertDialog2 extends Dialog {
         Button left = findViewById(R.id.btn_dialog_left);
         Button right = findViewById(R.id.btn_dialog_right);
         Button ok = findViewById(R.id.btn_dialog_ok);
-//        content.setGravity(Gravity.CENTER);
         if (!TextUtils.isEmpty(contentText)) {
             tvContent.setText(contentText);
         }
@@ -59,9 +58,6 @@ public class StyleAlertDialog2 extends Dialog {
         }
     }
 
-    /**
-     * 设置显示内容
-     */
     public StyleAlertDialog2 setContent(CharSequence content) {
         if (tvContent != null) {
             tvContent.setText(content);
@@ -71,27 +67,18 @@ public class StyleAlertDialog2 extends Dialog {
         return this;
     }
 
-    /**
-     * 设置按钮
-     */
     public StyleAlertDialog2 setLeftButton(CharSequence text, View.OnClickListener listener) {
         leftText = text;
         leftListener = listener;
         return this;
     }
 
-    /**
-     * 设置按钮
-     */
     public StyleAlertDialog2 setRightButton(CharSequence text, View.OnClickListener listener) {
         rightText = text;
         rightListener = listener;
         return this;
     }
 
-    /**
-     * 设置按钮
-     */
     public StyleAlertDialog2 setOKButton(CharSequence text, View.OnClickListener listener) {
         okText = text;
         okListener = listener;

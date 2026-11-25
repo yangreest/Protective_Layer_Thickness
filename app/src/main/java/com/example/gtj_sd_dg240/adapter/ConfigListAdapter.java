@@ -29,18 +29,10 @@ public class ConfigListAdapter extends BaseQuickAdapter<ConfigBean, BaseViewHold
         helper.setTextColor(R.id.textView, item.isSelected ? colorFFF : color333);
         helper.setBackgroundColor(R.id.textView, item.isSelected ? color4CB4B9 : colorFFF);
 
-        if (TextUtils.equals(StaticConstant.APP_DEFAULT, StaticConstant.APP_GTJ)) {
-            if (isCreatePage) {
-                helper.setImageResource(R.id.imageView, item.isDeleteSelected ? R.mipmap.icon_multiple_blue : R.mipmap.icon_multiple0);
-            } else {
-                helper.setImageResource(R.id.imageView, item.isSelected ? R.mipmap.icon_multiple_blue : R.mipmap.icon_multiple0);
-            }
+        if (isCreatePage) {
+            helper.setImageResource(R.id.imageView, item.isDeleteSelected ? R.mipmap.icon_multiple1 : R.mipmap.icon_multiple0);
         } else {
-            if (isCreatePage) {
-                helper.setImageResource(R.id.imageView, item.isDeleteSelected ? R.mipmap.icon_multiple1 : R.mipmap.icon_multiple0);
-            } else {
-                helper.setImageResource(R.id.imageView, item.isSelected ? R.mipmap.icon_multiple1 : R.mipmap.icon_multiple0);
-            }
+            helper.setImageResource(R.id.imageView, item.isSelected ? R.mipmap.icon_multiple1 : R.mipmap.icon_multiple0);
         }
         helper.addOnClickListener(R.id.imageView);
         helper.addOnClickListener(R.id.textView);

@@ -26,11 +26,8 @@ public class EntrustListAdapter extends BaseQuickAdapter<EntrustBean, BaseViewHo
         helper.setText(R.id.textView, item.entrust_code);
         helper.setTextColor(R.id.textView, item.isSelected ? colorFFF : color333);
         helper.setBackgroundColor(R.id.textView, item.isSelected ? color4CB4B9 : colorFFF);
-        if (TextUtils.equals(StaticConstant.APP_DEFAULT, StaticConstant.APP_GTJ)) {
-            helper.setImageResource(R.id.imageView, item.isSelected ? R.mipmap.icon_multiple_blue : R.mipmap.icon_multiple0);
-        } else {
-            helper.setImageResource(R.id.imageView, item.isSelected ? R.mipmap.icon_multiple1 : R.mipmap.icon_multiple0);
-        }
+        helper.setImageResource(R.id.imageView, item.isSelected ? R.mipmap.icon_multiple1 : R.mipmap.icon_multiple0);
+
         helper.addOnClickListener(R.id.textView);
         helper.addOnClickListener(R.id.imageView);
     }

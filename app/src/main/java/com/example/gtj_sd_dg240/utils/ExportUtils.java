@@ -19,9 +19,6 @@ import java.io.OutputStream;
 
 public class ExportUtils {
 
-    /**
-     * 生成导出数据
-     */
     public static String getExportString(String appName, ZoneBean zoneBean) {
         if (zoneBean.rebarPageList.size() == 0) {
             return null;
@@ -65,13 +62,6 @@ public class ExportUtils {
         return sbd.toString();
     }
 
-    /**
-     * 保存图片到本地
-     *
-     * @param context：context
-     * @param data：流
-     * @return 本地图片地址
-     */
     public static String saveBitmapFile(Context context, String fileName, byte[] data) {
         String path = createFilePath(fileName);
         if (TextUtils.isEmpty(path)) {
@@ -94,9 +84,6 @@ public class ExportUtils {
         return filePath;
     }
 
-    /**
-     * 保存文件到本地
-     */
     public static String saveDataFile(String fileName, byte[] data) {
         File file = new File(fileName);
         if (file.exists()) {

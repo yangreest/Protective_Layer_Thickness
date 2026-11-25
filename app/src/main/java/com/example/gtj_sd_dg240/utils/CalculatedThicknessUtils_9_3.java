@@ -5,15 +5,8 @@ import com.example.gtj_sd_dg240.stacon.StaCon_9_3;
 
 import java.util.List;
 
-/**
- * 钢筋直径7，箍筋直径3
- */
 public class CalculatedThicknessUtils_9_3 {
-    /**
-     * 主筋间距30
-     *
-     * @param strInterval : 箍筋间距
-     */
+
     public static double[] getThickness_9_3_30(String strInterval, List<Number> numberList) {
         //查表
         return switch (strInterval) {
@@ -30,11 +23,6 @@ public class CalculatedThicknessUtils_9_3 {
         };
     }
 
-    /**
-     * 主筋间距40
-     *
-     * @param strInterval : 箍筋间距
-     */
     public static double[] getThickness_9_3_40(String strInterval, List<Number> numberList) {
         //查表
         return switch (strInterval) {
@@ -51,11 +39,6 @@ public class CalculatedThicknessUtils_9_3 {
         };
     }
 
-    /**
-     * 主筋间距50
-     *
-     * @param strInterval : 箍筋间距
-     */
     public static double[] getThickness_9_3_50(String strInterval, List<Number> numberList) {
         //查表
         return switch (strInterval) {
@@ -72,11 +55,6 @@ public class CalculatedThicknessUtils_9_3 {
         };
     }
 
-    /**
-     * 主筋间距60
-     *
-     * @param strInterval : 箍筋间距
-     */
     public static double[] getThickness_9_3_60(String strInterval, List<Number> numberList) {
         //查表
         return switch (strInterval) {

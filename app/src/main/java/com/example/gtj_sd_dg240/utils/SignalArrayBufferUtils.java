@@ -4,7 +4,7 @@ import com.example.gtj_sd_dg240.model.CheckDataBean;
 
 public class SignalArrayBufferUtils {
     private int MAX_SIZE;
-    private static final int effectiveSpacing = 30;
+    private static final int effectiveSpacing = 20;
     private int lastDisplacement;
     private int[] positions;
     private int[] signals;
@@ -20,9 +20,6 @@ public class SignalArrayBufferUtils {
         count = 0;
     }
 
-    /**
-     * 添加位移和信号值
-     */
     public CheckDataBean putAndCheck(int position, int signal) {
         synchronized (lock) {
             // 存储数据（循环缓冲区）
@@ -42,7 +39,7 @@ public class SignalArrayBufferUtils {
                 //判断信号值 最小不小于50
                 if (middleSignal > 50) {
                     // 检查是否为最大值
-                    if (isMiddleMax(middleSignal)) {
+                    if (isMiddleMax()) {
                         //判断最大信号值间隔30个数
                         int displacement = positions[middleIndex];
                         if (Math.abs(lastDisplacement - displacement) >= effectiveSpacing) {
@@ -65,9 +62,6 @@ public class SignalArrayBufferUtils {
         }
     }
 
-    /**
-     * 计算绝对索引
-     */
     private int getAbsoluteIndex(int relativeIndex) {
         if (count < MAX_SIZE) {
             return relativeIndex;
@@ -77,10 +71,7 @@ public class SignalArrayBufferUtils {
         return (start + relativeIndex) % MAX_SIZE;
     }
 
-    /**
-     * 检查中间值是否为最大值
-     */
-    private boolean isMiddleMax(int middleValue) {
+    private boolean isMiddleMax() {
         int maxValue = Integer.MIN_VALUE;
 
         for (int i = 0; i < count; i++) {
@@ -90,12 +81,17 @@ public class SignalArrayBufferUtils {
             }
         }
 
-        return middleValue == maxValue;
+        // 检查中间3个位置是否有最大值
+        int middleIndex = MAX_SIZE / 2; // 索引30
+        for (int offset = -1; offset <= 1; offset++) {
+            int index = getAbsoluteIndex(middleIndex + offset);
+            if (signals[index] == maxValue) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    /**
-     * 清空缓冲区
-     */
     public void clear() {
         synchronized (lock) {
             currentIndex = 0;
@@ -103,9 +99,6 @@ public class SignalArrayBufferUtils {
         }
     }
 
-    /**
-     * 获取当前数据数量
-     */
     public int size() {
         synchronized (lock) {
             return count;

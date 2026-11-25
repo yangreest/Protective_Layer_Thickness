@@ -6,10 +6,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Byte数组操作工具类
- * 提供拼接、截取、查找等常用操作
- */
 public class ByteArrayUtils {
 
     private ByteArrayUtils() {
@@ -18,9 +14,6 @@ public class ByteArrayUtils {
 
     // ==================== 拼接操作 ====================
 
-    /**
-     * 拼接两个byte数组
-     */
     public static byte[] concat(byte[] array1, byte[] array2) {
         if (array1 == null) return array2;
         if (array2 == null) return array1;
@@ -31,9 +24,6 @@ public class ByteArrayUtils {
         return result;
     }
 
-    /**
-     * 拼接多个byte数组
-     */
     public static byte[] concatAll(byte[]... arrays) {
         if (arrays == null) return new byte[0];
 
@@ -55,9 +45,6 @@ public class ByteArrayUtils {
         return result;
     }
 
-    /**
-     * 使用ByteArrayOutputStream拼接（适合动态添加）
-     */
     public static byte[] concatWithStream(byte[]... arrays) {
         if (arrays == null) return new byte[0];
 
@@ -76,9 +63,6 @@ public class ByteArrayUtils {
 
     // ==================== 截取操作 ====================
 
-    /**
-     * 截取byte数组
-     */
     public static byte[] subarray(byte[] array, int start, int end) {
         if (array == null) {
             return new byte[0];
@@ -98,17 +82,11 @@ public class ByteArrayUtils {
         return result;
     }
 
-    /**
-     * 从指定位置截取到末尾
-     */
     public static byte[] subarrayFrom(byte[] array, int start) {
         if (array == null) return new byte[0];
         return subarray(array, start, array.length);
     }
 
-    /**
-     * 截取指定长度
-     */
     public static byte[] subarrayLength(byte[] array, int start, int length) {
         if (array == null) return new byte[0];
         return subarray(array, start, Math.min(start + length, array.length));
@@ -116,16 +94,10 @@ public class ByteArrayUtils {
 
     // ==================== 查找操作 ====================
 
-    /**
-     * 查找byte在数组中的位置
-     */
     public static int indexOf(byte[] array, byte target) {
         return indexOf(array, target, 0);
     }
 
-    /**
-     * 从指定位置开始查找
-     */
     public static int indexOf(byte[] array, byte target, int start) {
         if (array == null || start < 0 || start >= array.length) {
             return -1;
@@ -139,16 +111,10 @@ public class ByteArrayUtils {
         return -1;
     }
 
-    /**
-     * 查找子数组位置
-     */
     public static int indexOf(byte[] array, byte[] target) {
         return indexOf(array, target, 0);
     }
 
-    /**
-     * 从指定位置查找子数组
-     */
     public static int indexOf(byte[] array, byte[] target, int start) {
         if (array == null || target == null || target.length == 0) {
             return -1;
@@ -167,9 +133,6 @@ public class ByteArrayUtils {
         return -1;
     }
 
-    /**
-     * 查找所有匹配位置
-     */
     public static List<Integer> findAll(byte[] array, byte[] target) {
         List<Integer> positions = new ArrayList<>();
         if (array == null || target == null || target.length == 0) {
@@ -188,16 +151,10 @@ public class ByteArrayUtils {
 
     // ==================== 取出操作 ====================
 
-    /**
-     * 取出指定范围的byte（不修改原数组）
-     */
     public static byte[] getRange(byte[] array, int start, int end) {
         return subarray(array, start, end);
     }
 
-    /**
-     * 取出第一个匹配的byte之前的所有数据
-     */
     public static byte[] getBefore(byte[] array, byte separator) {
         int index = indexOf(array, separator);
         if (index == -1) {
@@ -206,9 +163,6 @@ public class ByteArrayUtils {
         return subarray(array, 0, index);
     }
 
-    /**
-     * 取出第一个匹配的byte之后的所有数据
-     */
     public static byte[] getAfter(byte[] array, byte separator) {
         int index = indexOf(array, separator);
         if (index == -1) {
@@ -217,9 +171,6 @@ public class ByteArrayUtils {
         return subarray(array, index + 1, array.length);
     }
 
-    /**
-     * 按分隔符分割byte数组
-     */
     public static List<byte[]> split(byte[] array, byte separator) {
         List<byte[]> result = new ArrayList<>();
         if (array == null || array.length == 0) {
@@ -246,9 +197,6 @@ public class ByteArrayUtils {
 
     // ==================== 其他工具方法 ====================
 
-    /**
-     * 比较两个byte数组是否相等
-     */
     public static boolean equals(byte[] array1, byte[] array2) {
         if (array1 == array2) return true;
         if (array1 == null || array2 == null) return false;
@@ -262,9 +210,6 @@ public class ByteArrayUtils {
         return true;
     }
 
-    /**
-     * 判断是否以指定前缀开头
-     */
     public static boolean startsWith(byte[] array, byte[] prefix) {
         if (array == null || prefix == null) return false;
         if (array.length < prefix.length) return false;
@@ -277,9 +222,6 @@ public class ByteArrayUtils {
         return true;
     }
 
-    /**
-     * 判断是否以指定后缀结尾
-     */
     public static boolean endsWith(byte[] array, byte[] suffix) {
         if (array == null || suffix == null) return false;
         if (array.length < suffix.length) return false;
@@ -293,9 +235,6 @@ public class ByteArrayUtils {
         return true;
     }
 
-    /**
-     * 转换为十六进制字符串（调试用）
-     */
     public static String toHexString(byte[] array) {
         if (array == null) return "null";
         if (array.length == 0) return "";
@@ -307,9 +246,6 @@ public class ByteArrayUtils {
         return sb.toString().trim();
     }
 
-    /**
-     * 反转byte数组
-     */
     public static byte[] reverse(byte[] array) {
         if (array == null) return new byte[0];
 

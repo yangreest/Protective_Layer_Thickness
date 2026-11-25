@@ -15,7 +15,6 @@ import com.example.gtj_sd_dg240.utils.OtherUtils;
 
 import androidx.annotation.Nullable;
 
-
 public class NewProjectActivity extends Activity {
     private ActNewProjectBinding binding;
 

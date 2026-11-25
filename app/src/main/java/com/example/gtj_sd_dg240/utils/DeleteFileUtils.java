@@ -5,12 +5,7 @@ import com.orhanobut.logger.Logger;
 import java.io.File;
 
 public class DeleteFileUtils {
-    /**
-     * 删除文件，可以是文件或文件夹
-     *
-     * @param fileName 要删除的文件名
-     * @return 删除成功返回true，否则返回false
-     */
+
     public static boolean delete(String fileName) {
         File file = new File(fileName);
         if (!file.exists()) {
@@ -24,12 +19,6 @@ public class DeleteFileUtils {
         }
     }
 
-    /**
-     * 删除单个文件
-     *
-     * @param fileName 要删除的文件的文件名
-     * @return 单个文件删除成功返回true，否则返回false
-     */
     private static boolean deleteFile(String fileName) {
         File file = new File(fileName);
         // 如果文件路径所对应的文件存在，并且是一个文件，则直接删除
@@ -47,12 +36,6 @@ public class DeleteFileUtils {
         }
     }
 
-    /**
-     * 删除目录及目录下的文件
-     *
-     * @param dir 要删除的目录的文件路径
-     * @return 目录删除成功返回true，否则返回false
-     */
     public static boolean deleteDirectory(String dir) {
         // 如果dir不以文件分隔符结尾，自动添加文件分隔符
         if (!dir.endsWith(File.separator))

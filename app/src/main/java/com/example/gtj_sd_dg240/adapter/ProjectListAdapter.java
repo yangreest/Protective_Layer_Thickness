@@ -26,11 +26,8 @@ public class ProjectListAdapter extends BaseQuickAdapter<ProjectBean, BaseViewHo
         helper.setText(R.id.textView, item.name);
         helper.setTextColor(R.id.textView, item.isSelected_open ? colorFFF : color333);
         helper.setBackgroundColor(R.id.textView, item.isSelected_open ? color006F5F : colorFFF);
-        if (TextUtils.equals(StaticConstant.APP_DEFAULT, StaticConstant.APP_GTJ)) {
-            helper.setImageResource(R.id.imageView, item.isSelected_treat ? R.mipmap.icon_multiple_blue : R.mipmap.icon_multiple0);
-        } else {
-            helper.setImageResource(R.id.imageView, item.isSelected_treat ? R.mipmap.icon_multiple1 : R.mipmap.icon_multiple0);
-        }
+        helper.setImageResource(R.id.imageView, item.isSelected_treat ? R.mipmap.icon_multiple1 : R.mipmap.icon_multiple0);
+
         helper.addOnClickListener(R.id.textView);
         helper.addOnClickListener(R.id.imageView);
     }

@@ -29,11 +29,6 @@ public class CustomMediaPlayer {
         return mediaPlayer;
     }
 
-    /**
-     * 播放
-     *
-     * @param type：1：采集提示音，2：报警声音
-     */
     public static void startSpeaking(Context context, MediaPlayer mediaPlayer, int type) {
         AssetFileDescriptor file;
         switch (type) {
@@ -74,9 +69,6 @@ public class CustomMediaPlayer {
         return assetFileDescriptor;
     }
 
-    /**
-     * 释放播放器资源
-     */
     public static void releasePlayer(MediaPlayer mediaPlayer) {
         if (mediaPlayer != null) {
             mediaPlayer.stop();

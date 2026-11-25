@@ -13,10 +13,6 @@ import com.inuker.bluetooth.library.connect.response.BleNotifyResponse;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * 蓝牙服务管理类 - 单例模式
- * 统一管理蓝牙连接、重连、数据监听
- */
 public class BluetoothService {
 
     private static volatile BluetoothService instance;
@@ -51,39 +47,23 @@ public class BluetoothService {
         return instance;
     }
 
-    /**
-     * 获取保存的 MAC 地址
-     */
     public String getSavedMac() {
         return SPUtils.getInstance().getString("bluetooth-mac");
     }
 
-    /**
-     * 获取当前连接状态
-     */
     public boolean isConnected() {
         return isConnected;
     }
 
-    /**
-     * 获取连接状态（通过 MAC）
-     */
     public boolean isConnected(String mac) {
         if (TextUtils.isEmpty(mac)) return false;
         return com.inuker.bluetooth.library.BluetoothManager.getConnectStatus(mac);
     }
 
-    /**
-     * 开始自动重连服务
-     */
     public void startAutoReconnect() {
         startAutoReconnect(true);
     }
 
-    /**
-     * 开始自动重连服务
-     * @param enableAutoConnect 是否启用自动连接
-     */
     public void startAutoReconnect(boolean enableAutoConnect) {
         this.autoReconnectEnabled = enableAutoConnect;
 
@@ -108,9 +88,6 @@ public class BluetoothService {
         }
     }
 
-    /**
-     * 停止自动重连服务
-     */
     public void stopAutoReconnect() {
         autoReconnectEnabled = false;
         stopReconnectTimer();
@@ -121,9 +98,6 @@ public class BluetoothService {
         }
     }
 
-    /**
-     * 注册内部连接状态监听器
-     */
     private void registerInternalListener(String mac) {
         if (internalConnectListener != null) {
             // 先注销旧的
@@ -158,9 +132,6 @@ public class BluetoothService {
             mac, internalConnectListener);
     }
 
-    /**
-     * 注销内部连接状态监听器
-     */
     private void unregisterInternalListener(String mac) {
         if (internalConnectListener != null && !TextUtils.isEmpty(mac)) {
             com.inuker.bluetooth.library.BluetoothManager.unregisterConnectStatusListener(
@@ -169,9 +140,6 @@ public class BluetoothService {
         }
     }
 
-    /**
-     * 注册数据通知
-     */
     private void registerDataNotify(String mac) {
         if (TextUtils.isEmpty(mac)) return;
 
@@ -197,9 +165,6 @@ public class BluetoothService {
             });
     }
 
-    /**
-     * 启动重连定时器
-     */
     private void startReconnectTimer(String mac) {
         stopReconnectTimer();
 
@@ -223,9 +188,6 @@ public class BluetoothService {
         mainHandler.post(reconnectRunnable);
     }
 
-    /**
-     * 停止重连定时器
-     */
     private void stopReconnectTimer() {
         if (reconnectRunnable != null) {
             mainHandler.removeCallbacks(reconnectRunnable);
@@ -233,9 +195,6 @@ public class BluetoothService {
         }
     }
 
-    /**
-     * 注册连接状态监听器
-     */
     public void registerConnectListener(BleConnectStateListener listener) {
         if (!connectListeners.contains(listener)) {
             connectListeners.add(listener);
@@ -244,41 +203,26 @@ public class BluetoothService {
         }
     }
 
-    /**
-     * 注销连接状态监听器
-     */
     public void unregisterConnectListener(BleConnectStateListener listener) {
         connectListeners.remove(listener);
     }
 
-    /**
-     * 注册数据回调
-     */
     public void registerDataCallback(BleDataCallback callback) {
         if (!dataCallbacks.contains(callback)) {
             dataCallbacks.add(callback);
         }
     }
 
-    /**
-     * 注销数据回调
-     */
     public void unregisterDataCallback(BleDataCallback callback) {
         dataCallbacks.remove(callback);
     }
 
-    /**
-     * 通知所有连接状态监听器
-     */
     private void notifyConnectStateChanged(boolean connected) {
         for (BleConnectStateListener listener : connectListeners) {
             listener.onConnectStateChanged(connected);
         }
     }
 
-    /**
-     * 发送数据
-     */
     public void writeData(byte[] data) {
         String mac = getSavedMac();
         if (TextUtils.isEmpty(mac)) return;
@@ -286,48 +230,6 @@ public class BluetoothService {
         com.inuker.bluetooth.library.BluetoothManager.writeBluetooth(mac, data);
     }
 
-    /**
-     * 主动对蓝牙设备进行一次连接
-     * 先断开旧连接以清除可能失效的“已连接”状态（如设备已关机但系统状态未刷新），
-     * 再重新发起一次真实连接，连接成功后才注册数据通知并通知 UI，确保后续能收到数据
-     */
-    public void connectOnce() {
-        String mac = getSavedMac();
-        if (TextUtils.isEmpty(mac)) {
-            isConnected = false;
-            notifyConnectStateChanged(false);
-            return;
-        }
-
-        // 无论当前状态如何，先断开旧连接，清除可能失效的“已连接”状态
-        com.inuker.bluetooth.library.BluetoothManager.unConnect(mac);
-        isConnected = false;
-        connectedMac = null;
-        notifyConnectStateChanged(false);
-
-        // 延迟重新发起一次真实连接，避免与断开操作竞争
-        mainHandler.postDelayed(() -> {
-            if (TextUtils.isEmpty(getSavedMac())) return;
-            com.inuker.bluetooth.library.BluetoothManager.connectBluetoothDevice(
-                mac, connected -> mainHandler.post(() -> {
-                    if (connected) {
-                        isConnected = true;
-                        connectedMac = mac;
-                        // 连接成功后注册数据通知，确保能收到数据
-                        registerDataNotify(mac);
-                        notifyConnectStateChanged(true);
-                    } else {
-                        // 连接失败（如设备未开机），保持未连接状态
-                        isConnected = false;
-                        notifyConnectStateChanged(false);
-                    }
-                }));
-        }, 500);
-    }
-
-    /**
-     * 断开连接
-     */
     public void disconnect() {
         String mac = getSavedMac();
         if (!TextUtils.isEmpty(mac)) {
@@ -337,9 +239,6 @@ public class BluetoothService {
         connectedMac = null;
     }
 
-    /**
-     * 清理资源
-     */
     public void cleanup() {
         stopAutoReconnect();
         connectListeners.clear();

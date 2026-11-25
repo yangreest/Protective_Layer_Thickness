@@ -5,15 +5,8 @@ import com.example.gtj_sd_dg240.model.Number;
 
 import java.util.List;
 
-/**
- * 钢筋直径10
- */
 public class CalculatedThicknessUtils_10_4 {
-    /**
-     * 主筋间距30
-     *
-     * @param strInterval : 箍筋间距
-     */
+
     public static double[] getThickness_10_30(String strInterval, List<Number> numberList) {
         //查表
         return switch (strInterval) {
@@ -30,11 +23,6 @@ public class CalculatedThicknessUtils_10_4 {
         };
     }
 
-    /**
-     * 主筋间距40
-     *
-     * @param strInterval : 箍筋间距
-     */
     public static double[] getThickness_10_40(String strInterval, List<Number> numberList) {
         //查表
         return switch (strInterval) {
@@ -51,11 +39,6 @@ public class CalculatedThicknessUtils_10_4 {
         };
     }
 
-    /**
-     * 主筋间距50
-     *
-     * @param strInterval : 箍筋间距
-     */
     public static double[] getThickness_10_50(String strInterval, List<Number> numberList) {
         //查表
         return switch (strInterval) {
@@ -72,11 +55,6 @@ public class CalculatedThicknessUtils_10_4 {
         };
     }
 
-    /**
-     * 主筋间距60
-     *
-     * @param strInterval : 箍筋间距
-     */
     public static double[] getThickness_10_60(String strInterval, List<Number> numberList) {
         //查表
         return switch (strInterval) {

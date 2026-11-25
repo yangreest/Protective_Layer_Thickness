@@ -23,9 +23,6 @@ import com.scwang.smartrefresh.layout.header.ClassicsHeader;
 
 import java.util.List;
 
-/**
- * 委托列表
- */
 @SuppressLint({"SetTextI18n", "NotifyDataSetChanged"})
 public class EntrustListActivity extends BaseActivity<ActEntrustListBinding> {
 

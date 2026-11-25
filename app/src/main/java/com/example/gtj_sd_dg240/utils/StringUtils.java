@@ -183,10 +183,6 @@ public class StringUtils {
         return simpleDateFormat.format(new Date(time));
     }
 
-    /**
-     * 四舍五入
-     * 当数足够小的时候，double默认显示小数点后3位，如0.001，4位需要BigDecimal转String显示（0.0001等于1.0E-4）
-     */
     public static double getRounding(double d, int rate) {
         if (Double.isNaN(d) || Double.isInfinite(d)) {
             d = 0;
@@ -203,9 +199,6 @@ public class StringUtils {
         return big.setScale(rate, BigDecimal.ROUND_HALF_UP).toPlainString();
     }
 
-    /**
-     * 获取字符串里最后数字index
-     */
     public static int getNumberIndex(String str) {
         int index = -1;
         for (int i = str.length(); --i >= 0; ) {
@@ -225,9 +218,6 @@ public class StringUtils {
         return index;
     }
 
-    /**
-     * 求内插数
-     */
     public static double getInterpolationValue(double x1, double y1, double x2, double y2, double x) {
         // K＝(y2-y1)/(x2-x1)
         double K = (y2 - y1) / (x2 - x1);
@@ -235,9 +225,6 @@ public class StringUtils {
         return K * (x - x1) + y1;
     }
 
-    /**
-     * 求内插数
-     */
     public static int getInterpolationValueInt(double x1, double y1, double x2, double y2, double x) {
         // K＝(y2-y1)/(x2-x1)
         double K = (y2 - y1) / (x2 - x1);
@@ -245,9 +232,6 @@ public class StringUtils {
         return (int) (K * (x - x1) + y1);
     }
 
-    /**
-     * 求内插数
-     */
     public static double getInterpolationValueBBB(double x1, double y1, double x2, double y2, double x) {
         // K＝(y2-y1)/(x2-x1)
         double K = (y2 - y1) / (x2 - x1);
@@ -256,16 +240,10 @@ public class StringUtils {
         return Math.min(temp, y2);
     }
 
-    /**
-     * 16进制转10进制
-     */
     public static int hex2decimal(String hex) {
         return Integer.parseInt(hex, 16);
     }
 
-    /**
-     * byte[]转换为16进制字符串
-     */
     public static String[] bytesToHexStrArray(byte[] bArray) {
         String[] strArray = new String[bArray.length];
         String sTemp;

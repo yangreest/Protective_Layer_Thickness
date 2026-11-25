@@ -25,9 +25,6 @@ import com.example.gtj_sd_dg240.view.StyleAlertDialog;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 电杆配置管理
- */
 @SuppressLint({"SetTextI18n", "NotifyDataSetChanged"})
 public class ConfigManagerActivity extends BaseActivity<ActConfigManagerBinding> {
     private ConfigTypeListAdapter typeAdapter;

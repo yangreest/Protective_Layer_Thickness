@@ -15,9 +15,6 @@ import com.example.gtj_sd_dg240.utils.OtherUtils;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-/**
- * 登录弹出框
- */
 @SuppressLint("SetTextI18n")
 public class DialogLogin extends Dialog {
     private AppCompatActivity context;

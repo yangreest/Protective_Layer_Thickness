@@ -37,10 +37,6 @@ import com.example.gtj_sd_dg240.view.ProgressiveDialog;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * 统一的 Activity 基类
- * 支持 ViewBinding 和蓝牙管理
- */
 public abstract class BaseActivity<T extends ViewBinding> extends AppCompatActivity {
 
     // 配置标志
@@ -61,29 +57,16 @@ public abstract class BaseActivity<T extends ViewBinding> extends AppCompatActiv
     private BleConnectStateListener connectStateListener;
     private BleDataCallback dataCallback;
 
-    /**
-     * 子类实现此方法返回对应的 ViewBinding
-     */
     protected abstract T getBinding();
 
-    /**
-     * 子类可重写此方法返回配置标志
-     * 默认: 隐藏虚拟按键 + 自动重连
-     */
     protected int getActivityFlags() {
         return FLAG_HIDE_NAVIGATION | FLAG_AUTO_RECONNECT;
     }
 
-    /**
-     * 子类可重写此方法处理蓝牙数据
-     */
     protected void onBluetoothDataReceived(byte[] data) {
         // 默认空实现，子类可重写
     }
 
-    /**
-     * 子类可重写此方法处理连接状态变化
-     */
     protected void onBluetoothConnectionChanged(boolean connected) {
         // 默认空实现，子类可重写
     }
@@ -119,9 +102,6 @@ public abstract class BaseActivity<T extends ViewBinding> extends AppCompatActiv
         ViewCompat.requestApplyInsets(rootView);
     }
 
-    /**
-     * 配置窗口
-     */
     private void configureWindow() {
         setupStatusBar();
         //
@@ -167,26 +147,17 @@ public abstract class BaseActivity<T extends ViewBinding> extends AppCompatActiv
         });
     }
 
-    /**
-     * 设置 ViewBinding
-     */
     private void setupViewBinding() {
         binding = getBinding();
         setContentView(binding.getRoot());
     }
 
-    /**
-     * 初始化通用资源
-     */
     private void initCommonResources() {
         progressiveDialog = new ProgressiveDialog(this);
         executorService = Executors.newFixedThreadPool(1);
         uiHandler = new Handler(Looper.getMainLooper());
     }
 
-    /**
-     * 初始化蓝牙服务
-     */
     private void initBluetoothService() {
         int flags = getActivityFlags();
         boolean autoReconnect = (flags & FLAG_AUTO_RECONNECT) != 0;
@@ -215,9 +186,6 @@ public abstract class BaseActivity<T extends ViewBinding> extends AppCompatActiv
         this.isShow = false;
     }
 
-    /**
-     * 初始化电池电量监听
-     */
     protected void initBatteryReceiver(NavigationBar navigationBar) {
         batteryReceiver = new BroadcastReceiver() {
             public void onReceive(Context context, Intent intent) {
@@ -237,10 +205,6 @@ public abstract class BaseActivity<T extends ViewBinding> extends AppCompatActiv
         registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
     }
 
-    /**
-     * 初始化蓝牙连接状态监听（仅显示图标状态）
-     * 使用统一的 BluetoothService
-     */
     protected void initBluetoothStatus(final NavigationBar navigationBar) {
         if (bluetoothService == null) {
             // 未启用自动重连，直接从 SP 读取 MAC 并检查状态
@@ -263,15 +227,8 @@ public abstract class BaseActivity<T extends ViewBinding> extends AppCompatActiv
 
         // 注册监听器
         bluetoothService.registerConnectListener(connectStateListener);
-
-        // 主动对蓝牙设备进行一次真实连接，清除可能失效的“已连接”状态，确保后续能收到数据
-        //bluetoothService.connectOnce();
     }
 
-    /**
-     * 注册蓝牙数据回调
-     * 子类调用此方法来接收蓝牙数据
-     */
     protected void registerBluetoothDataCallback() {
         if (bluetoothService == null) return;
 
@@ -284,9 +241,6 @@ public abstract class BaseActivity<T extends ViewBinding> extends AppCompatActiv
         bluetoothService.registerDataCallback(dataCallback);
     }
 
-    /**
-     * 设置隐藏软键盘
-     */
     protected void setHideKeyboard() {
         this.isHideKeyboard = true;
     }

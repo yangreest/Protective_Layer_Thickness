@@ -13,14 +13,10 @@ import java.util.List;
 
 @SuppressLint("SdCardPath")
 public class StaticConstant {
-    //1.修改 APP_DEFAULT
-    //2.修改 colors.xml
-    //3.修改 drawable.xml
     public static final boolean isNeutral = true;  //中性版本（隐藏图标版本）
     public static final String APP_LIERDA = "立尔达";
     public static final String APP_DIANKEYUAN = "电科院";
     public static final String APP_MINGSHENGHENGZHUO = "明生恒卓";
-    public static final String APP_GTJ = "";
     public static String APP_DEFAULT = APP_LIERDA;  //当前版本
 
     public static final String httpUrl = "https://tims.sidajiance.com/pro-api/open-api/";
@@ -52,13 +48,9 @@ public class StaticConstant {
     public static final List<String> configpoleStructureList = Arrays.asList(poleStructure_ZX, poleStructure_FL, poleStructure_DJ);
     //规范
     public static final List<String> poleStandardList = List.of("GB/T 4623-2014 环形混凝土电杆");
-    //纵筋直径
-//    public static final List<String> rebarDiameterList = Arrays.asList("7", "9", "10", "11", "14");
     public static final List<String> rebarDiameterList = Arrays.asList("6", "7", "8", "9", "10", "11", "12", "14", "16", "18");
     public static final List<String> rebarDiameterList1 = Arrays.asList("10", "14");  //计量
     public static final List<String> hoopingDiameterList = Arrays.asList("3", "4");
-    //检测部位
-//    public static final List<String> checkPointList = Arrays.asList("根部", "梢部", "距根部");
     public static final List<String> stirrupSpacingList = Arrays.asList("30", "40", "50", "60", "70", "120");
     public static List<ProjectBean> projectBeanList = new ArrayList<>();
 

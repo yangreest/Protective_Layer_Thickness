@@ -9,22 +9,12 @@ import com.baidu.location.LocationClient;
 import com.baidu.location.LocationClientOption;
 import com.baidu.location.LocationClientOption.LocationMode;
 
-/**
- * 定位服务LocationClient 相关
- *
- * @author baidu
- */
 public class LocService {
     private static LocationClient client = null;
     private static LocationClientOption mOption;
     private static LocationClientOption DIYoption;
     private Object objLock;
 
-    /***
-     * 初始化 LocationClient
-     *
-     * @param locationContext
-     */
     public LocService(Context locationContext) {
         objLock = new Object();
         synchronized (objLock) {
@@ -41,13 +31,6 @@ public class LocService {
         }
     }
 
-    /***
-     * 注册定位监听
-     *
-     * @param listener
-     * @return
-     */
-
     public boolean registerListener(BDAbstractLocationListener listener) {
         boolean isSuccess = false;
         if ((client != null) && (listener != null)) {
@@ -63,9 +46,6 @@ public class LocService {
         }
     }
 
-    /**
-     * @return 获取sdk版本
-     */
     public String getSDKVersion() {
         if (client != null) {
             String version = client.getVersion();
@@ -74,12 +54,6 @@ public class LocService {
         return null;
     }
 
-    /***
-     * 设置定位参数
-     *
-     * @param option
-     * @return isSuccessSetOption
-     */
     public static boolean setLocationOption(LocationClientOption option) {
         boolean isSuccess = false;
         if ((client != null) && (option != null)) {
@@ -92,30 +66,18 @@ public class LocService {
         return isSuccess;
     }
 
-    /**
-     * 开发者应用如果有H5页面使用了百度JS接口，该接口可以辅助百度JS更好的进行定位
-     *
-     * @param webView 传入webView控件
-     */
     public void enableAssistanLocation(WebView webView) {
         if (client != null) {
             client.enableAssistantLocation(webView);
         }
     }
 
-    /**
-     * 停止H5辅助定位
-     */
     public void disableAssistantLocation() {
         if (client != null) {
             client.disableAssistantLocation();
         }
     }
 
-    /***
-     *
-     * @return DefaultLocationClientOption  默认O设置
-     */
     public LocationClientOption getDefaultLocationClientOption() {
         if (mOption == null) {
             mOption = new LocationClientOption();
@@ -137,10 +99,6 @@ public class LocService {
         return mOption;
     }
 
-
-    /**
-     * @return DIYOption 自定义Option设置
-     */
     public LocationClientOption getOption() {
         if (DIYoption == null) {
             DIYoption = new LocationClientOption();

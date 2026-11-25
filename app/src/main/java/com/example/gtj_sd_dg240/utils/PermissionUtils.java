@@ -16,44 +16,18 @@ import com.orhanobut.logger.Logger;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 权限工具类
- * 封装权限申请逻辑，简化权限处理流程
- * <p>
- * 适用场景：
- * - 存储路径：/sdcard/AppData/
- * - 蓝牙功能（需要位置权限用于蓝牙搜索）
- * - 摄像头拍照功能
- * - 不上架应用市场（可使用 MANAGE_EXTERNAL_STORAGE）
- * - 兼容 Android 9+ (API 28+)，targetSdk 35
- */
 public final class PermissionUtils {
 
     private PermissionUtils() {
         // 私有构造函数，防止实例化
     }
 
-    /**
-     * 权限授权回调接口
-     */
     public interface GrantedCallback {
         void onGranted();
     }
 
-    /**
-     * 权限提示信息
-     */
     private static final String PERMISSION_RATIONALE = "应用需要以下权限才能正常运行：\n\n" + "• 位置信息：用于蓝牙设备搜索和连接\n" + "• 存储空间：用于保存数据到 /sdcard/AppData/ 目录\n" + "• 相机：用于拍照功能\n" + "• 蓝牙：用于蓝牙设备连接";
 
-    /**
-     * 获取所有需要申请的权限（根据系统版本动态适配）
-     * <p>
-     * Android 版本权限说明：
-     * - Android 9-10 (API 28-29): READ/WRITE_EXTERNAL_STORAGE
-     * - Android 11 (API 30): MANAGE_EXTERNAL_STORAGE (特殊权限，需跳转设置)
-     * - Android 12 (API 31-32): MANAGE_EXTERNAL_STORAGE + BLUETOOTH_SCAN/CONNECT
-     * - Android 13+ (API 33+): MANAGE_EXTERNAL_STORAGE (不再需要 READ_MEDIA_*)
-     */
     private static String[] getAllPermissions() {
         List<String> permissions = new ArrayList<>();
 
@@ -80,9 +54,6 @@ public final class PermissionUtils {
         return permissions.toArray(new String[0]);
     }
 
-    /**
-     * 检查所有权限是否已授权
-     */
     private static boolean isAllPermissionsGranted(Context context) {
         // Android 11+ 需要检查 MANAGE_EXTERNAL_STORAGE 权限
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -93,12 +64,6 @@ public final class PermissionUtils {
         return com.blankj.utilcode.util.PermissionUtils.isGranted(getAllPermissions());
     }
 
-    /**
-     * 申请所有权限（位置、存储、相机、蓝牙）
-     *
-     * @param context         上下文
-     * @param grantedCallback 授权成功回调
-     */
     public static void initPermission(Context context, GrantedCallback grantedCallback) {
         if (isAllPermissionsGranted(context)) {
             if (grantedCallback != null) {
@@ -118,10 +83,6 @@ public final class PermissionUtils {
         doRequestPermissions(context, grantedCallback);
     }
 
-    /**
-     * 显示所有文件访问权限对话框（Android 11+）
-     * 用于访问 /sdcard/AppData/ 目录
-     */
     @android.annotation.SuppressLint("InlinedApi")
     private static void showManageStorageDialog(Context context, GrantedCallback grantedCallback) {
         StyleAlertDialog dialog = new StyleAlertDialog(context, "blue");
@@ -146,9 +107,6 @@ public final class PermissionUtils {
         }).show();
     }
 
-    /**
-     * 执行权限申请
-     */
     private static void doRequestPermissions(Context context, GrantedCallback grantedCallback) {
         com.blankj.utilcode.util.PermissionUtils.permission(getAllPermissions()).rationale((activity, shouldRequest) -> showRationaleDialog(context, shouldRequest)).callback(new com.blankj.utilcode.util.PermissionUtils.FullCallback() {
             @Override
@@ -169,9 +127,6 @@ public final class PermissionUtils {
         }).request();
     }
 
-    /**
-     * 显示权限说明对话框
-     */
     private static void showRationaleDialog(Context context, com.blankj.utilcode.util.PermissionUtils.OnRationaleListener.ShouldRequest shouldRequest) {
         StyleAlertDialog dialog = new StyleAlertDialog(context, "blue");
         dialog.setContent(PERMISSION_RATIONALE).setLeftButton("取消", v -> {
@@ -183,9 +138,6 @@ public final class PermissionUtils {
         }).show();
     }
 
-    /**
-     * 显示前往设置对话框
-     */
     private static void showSettingsDialog(Context context) {
         StyleAlertDialog dialog = new StyleAlertDialog(context, "blue");
         dialog.setContent("部分权限被永久拒绝，请前往设置页面手动开启。").setLeftButton("取消", v -> dialog.dismiss()).setRightButton("去设置", v -> {

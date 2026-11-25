@@ -40,7 +40,6 @@ public class NavigationBar extends RelativeLayout {
                 binding.vCenter.setVisibility(GONE);
                 binding.ivLogoGjdw.setVisibility(GONE);
                 binding.ivLogoMshz.setVisibility(GONE);
-                binding.ivLogoGtj.setVisibility(GONE);
                 break;
             case StaticConstant.APP_DIANKEYUAN:
                 binding.ivLogoLrd.setVisibility(GONE);
@@ -48,7 +47,6 @@ public class NavigationBar extends RelativeLayout {
                 binding.vCenter.setVisibility(VISIBLE);
                 binding.ivLogoGjdw.setVisibility(VISIBLE);
                 binding.ivLogoMshz.setVisibility(GONE);
-                binding.ivLogoGtj.setVisibility(GONE);
                 break;
             case StaticConstant.APP_MINGSHENGHENGZHUO:
                 binding.ivLogoLrd.setVisibility(VISIBLE);
@@ -56,17 +54,7 @@ public class NavigationBar extends RelativeLayout {
                 binding.vCenter.setVisibility(VISIBLE);
                 binding.ivLogoGjdw.setVisibility(GONE);
                 binding.ivLogoMshz.setVisibility(VISIBLE);
-                binding.ivLogoGtj.setVisibility(GONE);
                 break;
-            case StaticConstant.APP_GTJ:
-                binding.ivLogoLrd.setVisibility(GONE);
-                binding.ivLogoZhi.setVisibility(GONE);
-                binding.vCenter.setVisibility(GONE);
-                binding.ivLogoGjdw.setVisibility(GONE);
-                binding.ivLogoMshz.setVisibility(GONE);
-                binding.ivLogoGtj.setVisibility(VISIBLE);
-                break;
-
         }
     }
 

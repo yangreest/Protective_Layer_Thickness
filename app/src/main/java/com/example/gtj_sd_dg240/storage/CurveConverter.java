@@ -5,7 +5,6 @@ import com.google.gson.reflect.TypeToken;
 
 import org.greenrobot.greendao.converter.PropertyConverter;
 
-
 public class CurveConverter implements PropertyConverter<int[], String> {
     @Override
     public int[] convertToEntityProperty(String value) {

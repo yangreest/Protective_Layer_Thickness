@@ -16,11 +16,6 @@ import com.example.gtj_sd_dg240.R;
 
 import java.text.NumberFormat;
 
-
-/**
- * 自定义进度条
- */
-
 public class CommonProgressDialog extends AlertDialog {
     private ProgressBar mProgress;
     private TextView mProgressNumber;
@@ -38,7 +33,6 @@ public class CommonProgressDialog extends AlertDialog {
         super(context);
         initFormats();
     }
-
 
     @Override
     @SuppressLint("HandlerLeak")

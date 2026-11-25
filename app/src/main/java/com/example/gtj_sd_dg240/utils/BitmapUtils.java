@@ -43,17 +43,12 @@ public class BitmapUtils {
         int height = bm.getHeight();
         // 计算缩放比例
         float scaleWidth = ((float) newWidth) / width;
-//        float scaleHeight = ((float) newHeight) / height;
-        // 取得想要缩放的matrix参数
         Matrix matrix = new Matrix();
         matrix.postScale(scaleWidth, scaleWidth);
         // 得到新的图片
         return Bitmap.createBitmap(bm, 0, 0, width, height, matrix, true);
     }
 
-    /**
-     * 将Bitmap转换成Base64字符串
-     */
     public static String Bitmap2StrByBase64(String imagePath, int quality) {
         try {
             FileInputStream fis = new FileInputStream(imagePath);
@@ -114,9 +109,6 @@ public class BitmapUtils {
         return bitmap;
     }
 
-    /**
-     * 获取指定Activity的截屏
-     */
     public static Bitmap activityScreenShot(Activity activity) {
         // View是你需要截图的View
         View view = activity.getWindow().getDecorView();
@@ -140,9 +132,6 @@ public class BitmapUtils {
         return b;
     }
 
-    /**
-     * 获取scrollview的截屏
-     */
     public static Bitmap scrollViewScreenShot(ScrollView scrollView) {
         int h = 0;
         Bitmap bitmap;
@@ -156,9 +145,6 @@ public class BitmapUtils {
         return bitmap;
     }
 
-    /**
-     * recycleview截图
-     */
     public static Bitmap shotRecyclerView(RecyclerView view) {
         RecyclerView.Adapter adapter = view.getAdapter();
         Bitmap bigBitmap = null;
@@ -210,9 +196,6 @@ public class BitmapUtils {
         return bigBitmap;
     }
 
-    /**
-     * view转bitmap
-     */
     public static Bitmap viewConversionBitmap(View v) {
         int w = v.getWidth();
         int h = v.getHeight();

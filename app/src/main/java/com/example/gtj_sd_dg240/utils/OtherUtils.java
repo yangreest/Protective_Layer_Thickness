@@ -69,18 +69,12 @@ public class OtherUtils {
                 }).show();
     }
 
-    /**
-     * 弹出软键盘
-     */
     public static void showSoftKeyboard(EditText editText) {
         editText.requestFocus();
         InputMethodManager imm = (InputMethodManager) editText.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         imm.showSoftInput(editText, InputMethodManager.SHOW_IMPLICIT);
     }
 
-    /**
-     * 隐藏软键盘
-     */
     public static void hideKeyboard(Activity activity) {
         InputMethodManager imm = (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
         View v = activity.getWindow().peekDecorView();
@@ -89,9 +83,6 @@ public class OtherUtils {
         }
     }
 
-    /**
-     * 禁止EditText输入特殊字符(windows限制)
-     */
     public static void setEditTextInhibitInputSpeChat(EditText editText) {
         InputFilter filter = (source, start, end, dest, dstart, dend) -> {
             String speChat = "[:*?\"<>|/\\\\]";

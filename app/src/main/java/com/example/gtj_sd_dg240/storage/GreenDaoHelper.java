@@ -17,18 +17,12 @@ public class GreenDaoHelper {
         helper = new DaoOpenHelper(context, StaticConstant.DB_NAME, null);
     }
 
-    /**
-     * 获取DaoMaster
-     */
     private static void getDaoMaster() {
         if (daoMaster == null) {
             daoMaster = new DaoMaster(helper.getWritableDatabase());
         }
     }
 
-    /**
-     * 获取DaoSession对象
-     */
     public static DaoSession getDaoSession() {
         if (daoSession == null) {
             if (daoMaster == null) {

@@ -10,12 +10,7 @@ import com.example.gtj_sd_dg240.model.CPointBean;
 import androidx.annotation.NonNull;
 
 public class ViewUtils {
-    /**
-     * @param : tempPaint:圆点
-     * @param : radius：半径
-     * @param : tempAngle：角度
-     * @return : 计算当前角度点位置
-     */
+
     @NonNull
     public static CPointBean getCircleArcPoint(CPointBean tempPaint, float radius, float tempAngle) {
         if (tempAngle > 360) {
@@ -40,9 +35,6 @@ public class ViewUtils {
         }
     }
 
-    /**
-     * 获取scrollview的截屏
-     */
     public static Bitmap scrollViewScreenShot(ScrollView scrollView) {
         int h = 0;
         Bitmap bitmap;

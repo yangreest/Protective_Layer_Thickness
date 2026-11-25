@@ -104,9 +104,6 @@ public class MeteringDeviceActivity extends BaseActivity<ActMeteringDeviceBindin
         }
     }
 
-    /**
-     * 单点检测
-     */
     private void notifyDetectionData(String[] array) {
         //F1	位置高	位置低	左信号高	左信号低	右信号高	右信号低	FF
         int signalLeft = BytesConversion.hex2decimal(array[3] + array[4]);  //左信号

@@ -74,7 +74,6 @@ public class DataExportActivity extends BaseActivity<ActDataExportBinding> {
                 binding.vCenter.setVisibility(View.GONE);
                 binding.ivLogoGjdw.setVisibility(View.GONE);
                 binding.ivLogoMshz.setVisibility(View.GONE);
-                binding.ivLogoGtj.setVisibility(View.GONE);
                 break;
             case StaticConstant.APP_DIANKEYUAN:
                 binding.ivLogoLrd.setVisibility(View.GONE);
@@ -82,7 +81,6 @@ public class DataExportActivity extends BaseActivity<ActDataExportBinding> {
                 binding.vCenter.setVisibility(View.VISIBLE);
                 binding.ivLogoGjdw.setVisibility(View.VISIBLE);
                 binding.ivLogoMshz.setVisibility(View.GONE);
-                binding.ivLogoGtj.setVisibility(View.GONE);
                 break;
             case StaticConstant.APP_MINGSHENGHENGZHUO:
                 binding.ivLogoLrd.setVisibility(View.VISIBLE);
@@ -90,17 +88,7 @@ public class DataExportActivity extends BaseActivity<ActDataExportBinding> {
                 binding.vCenter.setVisibility(View.VISIBLE);
                 binding.ivLogoGjdw.setVisibility(View.GONE);
                 binding.ivLogoMshz.setVisibility(View.VISIBLE);
-                binding.ivLogoGtj.setVisibility(View.GONE);
                 break;
-            case StaticConstant.APP_GTJ:
-                binding.ivLogoLrd.setVisibility(View.GONE);
-                binding.ivLogoZhi.setVisibility(View.GONE);
-                binding.vCenter.setVisibility(View.GONE);
-                binding.ivLogoGjdw.setVisibility(View.GONE);
-                binding.ivLogoMshz.setVisibility(View.GONE);
-                binding.ivLogoGtj.setVisibility(View.VISIBLE);
-                break;
-
         }
         dataFilePathExport = "/sdcard/" + getString(R.string.app_name) + "/";
         dataFilePathExportUSb = getString(R.string.app_name) + "/";
@@ -206,9 +194,6 @@ public class DataExportActivity extends BaseActivity<ActDataExportBinding> {
         binding.layoutGridTop.tvGridAverage.setVisibility(rebarCount >= 1 ? View.VISIBLE : View.GONE);
     }
 
-    /**
-     * 刷新钢筋列表
-     */
     private void refreshGrid(ZoneBean zoneBean) {
         averageMap.clear();
         binding.layoutGridContent.removeAllViews();

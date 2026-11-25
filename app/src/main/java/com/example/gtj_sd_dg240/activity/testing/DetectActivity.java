@@ -83,7 +83,7 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
         colorFFF = getColor(R.color.colorFFF);
         color000 = getColor(R.color.color000);
         colorFF9600 = getColor(R.color.colorFF9600);
-        strColor = TextUtils.equals(StaticConstant.APP_DEFAULT, StaticConstant.APP_GTJ) ? "#00C3C6" : "#006F5F";
+        strColor = "#006F5F";
         binding.btnCheck.setOnClickListener(this::onViewClicked);
         binding.btnCheckSingle.setOnClickListener(this::onViewClicked);
         binding.btnSetting.setOnClickListener(this::onViewClicked);
@@ -235,7 +235,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
 
     private void treatData(int distance, int signalLeft, int signalRight, int value) {
         if (signalValue != null && signalValue.size() == 3 && signalValue.get(2).numberList != null && signalValue.get(2).numberList.size() == 3) {
-//            ToastUtils.showShort("检测完成");
             return;
         }
         if (!isStartCheck) {
@@ -414,7 +413,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
             sbd.append("\n间距：").append(minNumber0).append(",　").append(minNumber1).append(",　").append(minNumber2).append(",　").append(string).append(minNumber).append(",　").append(angle).append("°,　").append(minSpacing);
             sbd.append("\n中段0.95间距: ").append(tempSpacing).append(",　间距补偿厚度：").append(compensation).append("\n");
             sbd.append(d2[0]).append(" + ").append(zoneBean.hoopingDiameter).append(" + ").append(calibration).append("+ ").append(compensation).append(" = ").append(rebarThickness).append(", ").append(rThickness).append("\n最小间距：").append(string).append(", ").append(tempSpacing);
-//            tvSingle.setText(sbd);
             binding.tvThickness.setText(Html.fromHtml("<font color=#000000>当前厚度(mm)：</font><font color=" + strColor + ">" + rebarThickness + "</font>"));
             RebarBean rebarBean = new RebarBean(distance, signalLeft, signalRight, rThickness, pageBean.segment);
             rebarBean.thickness1 = rebarThickness;
@@ -435,9 +433,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
     private int valueMin = 10000, valueMax = 0;
     private boolean isInvalid;  //无效时刻
 
-    /**
-     * 预估直径
-     */
     private void showForecast(String string) {
         if (isInvalid) {
             return;
@@ -508,7 +503,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
             default -> CalculatedThicknessUtils.space_14_120_60;
         };
     }
-
 
     private double[] getThickness(List<Number> numberList, double effectiveSpacing, int rebarDiameter) {
         numberList.sort(Comparator.comparingInt(o -> o.number));
@@ -641,9 +635,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
 
     private int cuDistance;  //小车位置
 
-    /**
-     * 单点检测
-     */
     private void notifyDetectionData(String[] array) {
         if (zoneBean == null) {
             return;
@@ -663,7 +654,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
         }
         //校准钢筋10信号值
         int value1 = getSignalValue(value);
-//            tvSingle1.setText(value + " , " + value1);
         treatData(distance, signalLeft, signalRight, value1);
     }
 
@@ -682,7 +672,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
                 break;
             }
         }
-//        ToastUtils.showShort("offset=" + offset);
         return value - offset;
     }
 
@@ -699,7 +688,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
             }
             average0 = StringUtils.getRounding(total0 / size, 1);
             average1 = StringUtils.getRounding(total1 / size, 1);
-//            average0 = StringUtils.getRounding(average0, 0);
         } else {
             average0 = 0;
             average1 = 0;
@@ -747,9 +735,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
         }
     }
 
-    /**
-     * 刷新钢筋列表
-     */
     private void refreshGrid() {
         binding.layoutGridContent.removeAllViews();
         for (int i = 0; i < zoneBean.rebarPageList.size(); i++) {
@@ -761,9 +746,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
         }
     }
 
-    /**
-     * 删除
-     */
     private final View.OnLongClickListener gridItemView = v -> {
         RebarPageBean pageBean = zoneBean.rebarPageList.get(v.getId());
         StyleAlertDialog styleAlertDialog = new StyleAlertDialog(this, "red");
@@ -782,9 +764,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
         return false;
     };
 
-    /**
-     * 刷新检测按钮状态
-     */
     private void refreshButon(boolean flag, RebarPageBean pageBean) {
         if (flag) {
             flag = pageBean.beanList.isEmpty();
@@ -846,7 +825,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
                     strForecast = rate <= 40 ? "14" : "10";
                 }
                 binding.tvForecast.setText(Html.fromHtml("<font color=#000000>预估直径(mm)：</font><font color=" + strColor + ">" + strForecast + "</font>"));
-//                tvForecastTest.setText(currentDistance + ", " + zoneBean.poleHeight + ", " + rate + strForecast);
             }
         } else if (view.getId() == R.id.btn_check) {
             if (zoneBean == null) {
@@ -929,10 +907,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
                     binding.btnSave.setEnabled(true);
                     binding.btnSave.setBackgroundResource(R.drawable.bg_button_btn_green);
                 }).show();
-                //标表
-//                valueMin = 10000;
-//                valueMax = 0;
-//                binding.tvSingle1.setText(valueMin + " , " + valueMax);
             }
         } else if (view.getId() == R.id.btn_setting) {
             {
@@ -1016,8 +990,6 @@ public class DetectActivity extends BaseActivity<ActDetectBinding> {
                 styleAlertDialog.dismiss();
                 finish();
             }).show();
-//                treatData(tempList.get(index % 9).distance, 1, 1, tempList.get(index % 9).number);
-//                index++;
         }
     }
 

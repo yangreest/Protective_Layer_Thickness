@@ -22,19 +22,10 @@ public class HexUtil {
         return bytes;
     }
 
-    /**
-     * Hex字符串转byte
-     *
-     * @param inHex 待转换的Hex字符串
-     * @return 转换后的byte
-     */
     private static byte hexToByte(String inHex) {
         return (byte) Integer.parseInt(inHex, 16);
     }
 
-    /**
-     * 整数转16进制字符
-     */
     public static String[] intTo16String(int var, int len) {
         String[] array = new String[len];
         String string = Integer.toHexString((var & 0x0000FFFF) | 0xFFFF0000).substring(4);
@@ -59,9 +50,6 @@ public class HexUtil {
         return arr;
     }
 
-    /**
-     * 将数组插入到目标数组中
-     */
     static void insert(String[] bytes, String[] in, int begin) {
         if (bytes.length < in.length + begin) {
             throw new RuntimeException("插入数组超出长度");

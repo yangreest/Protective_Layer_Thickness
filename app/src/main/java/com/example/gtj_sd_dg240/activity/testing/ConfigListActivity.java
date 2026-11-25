@@ -22,9 +22,6 @@ import com.example.gtj_sd_dg240.storage.GreenDaoHelper;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 配置列表
- */
 @SuppressLint({"SetTextI18n", "NotifyDataSetChanged"})
 public class ConfigListActivity extends BaseActivity<ActConfigListBinding> {
     private ConfigTypeListAdapter typeAdapter;

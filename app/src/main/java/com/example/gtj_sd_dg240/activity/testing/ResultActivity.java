@@ -153,9 +153,6 @@ public class ResultActivity extends BaseActivity<ActResultBinding> {
         binding.layoutGridTop.tvGridAverage.setVisibility(rebarCount >= 1 ? View.VISIBLE : View.GONE);
     }
 
-    /**
-     * 刷新钢筋列表
-     */
     private void refreshGrid() {
         binding.layoutGridContent.removeAllViews();
         int rebarPageListSize = zoneBean.rebarPageList.size();
@@ -168,7 +165,6 @@ public class ResultActivity extends BaseActivity<ActResultBinding> {
                 View itemView = LayoutInflater.from(this).inflate(R.layout.view_grid_result_content, null, false);
                 configGrid(itemView, zoneBean.poleBottomCount, zoneBean.rebarPageList.get(i));
                 itemView.setId(i);
-//              itemView.setOnLongClickListener(gridItemView);
                 binding.layoutGridContent.addView(itemView);
             }
         }
