@@ -837,8 +837,8 @@ public class DetectActivity2 extends BaseActivity<ActDetect2Binding> {
             double tempDistance = Double.parseDouble(strDistance);
             // 根据高度在底径与梢径之间插值出直径，/2 得半径
             poleRadius = StringUtils.getInterpolationValue(0.001, zoneBean.poleBottomDiameter, Double.parseDouble(zoneBean.poleHeight), zoneBean.poleTopDiameter, tempDistance) / 2;
-            double ac = poleRadius + 22;  //22：钢筋仪轱辘半径22mm
-            double cd = 52 / 2.0;  // 两滑轮跨距的一半
+            double ac = poleRadius + 21.6;  //22：钢筋仪轱辘半径22mm
+            double cd = 53 / 2.0;  // 两滑轮跨距的一半
             double ad = Math.sqrt(ac * ac - cd * cd);
             //电杆直径补偿：曲面测量几何偏差
             poleCompensation = StringUtils.getRounding(ac - ad, 2);
