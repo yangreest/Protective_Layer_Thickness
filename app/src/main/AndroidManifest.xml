@@ -112,6 +112,9 @@
             android:name=".activity.testing.DetectActivity2"
             android:screenOrientation="landscape" />
         <activity
+            android:name=".activity.testing.DetectActivity3"
+            android:screenOrientation="landscape" />
+        <activity
             android:name=".activity.testing.DetectConfigActivity"
             android:screenOrientation="landscape" />
         <activity

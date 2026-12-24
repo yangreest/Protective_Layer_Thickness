@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 左右抖动：用于「采集中不可切换路径」等被拦截操作的明显提示 -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="60"
+    android:fromXDelta="0"
+    android:interpolator="@android:anim/linear_interpolator"
+    android:repeatCount="3"
+    android:repeatMode="reverse"
+    android:toXDelta="2%p" />

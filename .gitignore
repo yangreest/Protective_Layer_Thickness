@@ -95,3 +95,6 @@ runConfigurations.xml
 Project_Default.xml
 lint-baseline.xml
 版本迭代记录.xlsx
+app/release/output-metadata.json
+app/release/baselineProfiles/0/app-release.dm
+app/release/baselineProfiles/1/app-release.dm

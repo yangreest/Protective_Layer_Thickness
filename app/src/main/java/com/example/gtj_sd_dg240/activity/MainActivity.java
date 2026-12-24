@@ -21,7 +21,7 @@ import com.example.gtj_sd_dg240.activity.about.AboutUsActivity;
 import com.example.gtj_sd_dg240.activity.data.DataFileManagerActivity;
 import com.example.gtj_sd_dg240.activity.start.BaseMainActivity;
 import com.example.gtj_sd_dg240.activity.start.StartActivity;
-import com.example.gtj_sd_dg240.activity.testing.DetectActivity2;
+import com.example.gtj_sd_dg240.activity.testing.DetectActivity3;
 import com.example.gtj_sd_dg240.databinding.ActivityMainBinding;
 import com.example.gtj_sd_dg240.functions.database.greenDao.db.ConfigBeanDao;
 import com.example.gtj_sd_dg240.functions.database.greenDao.db.RebarMinMaxBeanDao;
@@ -110,7 +110,7 @@ public class MainActivity extends BaseMainActivity<ActivityMainBinding> {
                 ToastUtils.showShort("请先在系统设置里校准设备主机");
                 return;
             }
-            intent = new Intent(this, DetectActivity2.class);
+            intent = new Intent(this, DetectActivity3.class);
             startActivity(intent);
         } else if (view.getId() == R.id.iv_data || view.getId() == R.id.tv_data) {
             intent = new Intent(this, DataFileManagerActivity.class);

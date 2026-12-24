@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 次要按钮文字颜色：正常绿色，按下加深，不可用时置灰 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/colorCCC" android:state_enabled="false" />
+    <item android:color="@color/colorPrimaryDark" android:state_pressed="true" />
+    <item android:color="@color/color006F5F" />
+</selector>
