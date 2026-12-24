@@ -22,6 +22,10 @@ public class StyleAlertDialog extends Dialog {
     private String type;
     public Button btnLeft, btnRight, btnOk;
 
+    /**
+     * @param type 兼容旧调用保留的参数（blue / yellow / red），现已不再影响配色，
+     *             弹窗统一使用应用主题色（#006F5F）。
+     */
     public StyleAlertDialog(Context context, String type) {
         super(context, R.style.StyleAlertDialog);
         setCancelable(false);
@@ -41,26 +45,15 @@ public class StyleAlertDialog extends Dialog {
         btnLeft = findViewById(R.id.btn_dialog_cancel);
         btnRight = findViewById(R.id.btn_dialog_submit);
         btnOk = findViewById(R.id.btn_dialog_ok);
-        switch (type) {
-            case "blue":
-                tvContent.setTextColor(ContextCompat.getColor(context, R.color.colorBlue));
-                btnLeft.setBackgroundResource(R.drawable.bg_gradient_blue);
-                btnRight.setBackgroundResource(R.drawable.bg_gradient_blue);
-                btnOk.setBackgroundResource(R.drawable.bg_gradient_blue);
-                break;
-            case "yellow":
-                tvContent.setTextColor(ContextCompat.getColor(context, R.color.colorFF9600));
-                btnLeft.setBackgroundResource(R.drawable.bg_gradient_yellow);
-                btnRight.setBackgroundResource(R.drawable.bg_gradient_yellow);
-                btnOk.setBackgroundResource(R.drawable.bg_gradient_yellow);
-                break;
-            case "red":
-                tvContent.setTextColor(ContextCompat.getColor(context, R.color.colorFF3B30));
-                btnLeft.setBackgroundResource(R.drawable.bg_gradient_red);
-                btnRight.setBackgroundResource(R.drawable.bg_gradient_red);
-                btnOk.setBackgroundResource(R.drawable.bg_gradient_red);
-                break;
-        }
+        //弹窗风格与界面保持一致：统一使用应用主题色（#006F5F），
+        //内容文字为主题色，「取消」为次要按钮（白底绿描边），「确定」为主按钮（实心绿）
+        tvContent.setTextColor(ContextCompat.getColor(context, R.color.color006F5F));
+        btnLeft.setBackgroundResource(R.drawable.bg_button_secondary);
+        btnLeft.setTextColor(ContextCompat.getColor(context, R.color.color006F5F));
+        btnRight.setBackgroundResource(R.drawable.bg_button_btn_green);
+        btnRight.setTextColor(ContextCompat.getColor(context, R.color.colorFFF));
+        btnOk.setBackgroundResource(R.drawable.bg_button_btn_green);
+        btnOk.setTextColor(ContextCompat.getColor(context, R.color.colorFFF));
         if (!TextUtils.isEmpty(contentText)) {
             tvContent.setText(contentText);
         }

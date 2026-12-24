@@ -24,7 +24,7 @@
             android:layout_height="match_parent"
             android:background="@drawable/bg_white_circle"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:padding="6dp">
 
             <TextView
                 android:id="@+id/tv_step_title"
@@ -39,7 +39,7 @@
                 android:id="@+id/tv_progress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="1dp"
                 android:text="进度：0 / 10"
                 android:textColor="@color/color666"
                 android:textSize="12dp" />
@@ -47,14 +47,14 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1px"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="3dp"
                 android:background="@color/colorDDD" />
 
             <TextView
                 android:id="@+id/tv_path_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="3dp"
                 android:text="路径 1"
                 android:textColor="@color/color000"
                 android:textSize="15dp"
@@ -64,7 +64,7 @@
                 android:id="@+id/tv_path_guide"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="1dp"
                 android:includeFontPadding="false"
                 android:lineSpacingExtra="1dp"
                 android:textColor="@color/color333"
@@ -74,33 +74,42 @@
                 android:id="@+id/tv_path_points"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:textColor="@color/color006F5F"
                 android:textSize="12dp" />
 
+            <!-- 固定两行高度：文本长度变化不再撑高左栏，避免下方按钮上下跳动 -->
             <TextView
                 android:id="@+id/tv_collect_state"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_height="34dp"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:maxLines="2"
                 android:text="未采集"
                 android:textColor="@color/colorFF9600"
-                android:textSize="13dp" />
+                android:textSize="12dp" />
 
             <!-- 蓝牙实时数据 -->
             <TextView
                 android:id="@+id/tv_signal"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_height="34dp"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:maxLines="2"
                 android:text="实时数据：--"
                 android:textColor="@color/color000"
-                android:textSize="13dp" />
+                android:textSize="12dp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="32dp"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="3dp"
                 android:orientation="horizontal">
 
                 <Button
@@ -117,7 +126,7 @@
                     android:id="@+id/btn_recollect"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginLeft="6dp"
+                    android:layout_marginLeft="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_btn_green"
                     android:text="重采本条"
@@ -128,7 +137,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="32dp"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="3dp"
                 android:orientation="horizontal">
 
                 <Button
@@ -145,7 +154,7 @@
                     android:id="@+id/btn_next_path"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginLeft="6dp"
+                    android:layout_marginLeft="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_btn_green"
                     android:text="下一条"
@@ -156,13 +165,13 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1px"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="4dp"
                 android:background="@color/colorDDD" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="3dp"
                 android:text="10 条扫描路径（点击切换）"
                 android:textColor="@color/color666"
                 android:textSize="12dp" />
@@ -170,7 +179,7 @@
             <ScrollView
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:layout_weight="1"
                 android:scrollbars="none">
 

@@ -39,7 +39,7 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_above="@+id/layout_1"
-            android:background="#BABABA" />
+            android:background="@color/colorDDD" />
 
         <RelativeLayout
             android:id="@+id/layout_1"
@@ -53,11 +53,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="@drawable/btn_dialog_ok_selector"
+                android:background="@drawable/bg_dialog_flat"
                 android:paddingLeft="13dp"
                 android:paddingRight="13dp"
                 android:text="取消"
-                android:textColor="@color/color_4B83F7"
+                android:textColor="@color/btn_dialog_text_primary"
                 android:textSize="16dp"
                 android:visibility="gone" />
         </RelativeLayout>

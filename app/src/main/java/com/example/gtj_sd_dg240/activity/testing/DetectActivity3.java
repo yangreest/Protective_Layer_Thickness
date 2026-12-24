@@ -21,6 +21,7 @@ import com.example.gtj_sd_dg240.activity.start.BaseActivity;
 import com.example.gtj_sd_dg240.databinding.ActDetect3Binding;
 import com.example.gtj_sd_dg240.model.ScanPointBean;
 import com.example.gtj_sd_dg240.utils.Aa55FrameDataProcessor;
+import com.example.gtj_sd_dg240.utils.AbnormalPointFilter;
 import com.example.gtj_sd_dg240.utils.CustomMediaPlayer;
 import com.example.gtj_sd_dg240.utils.InversionModel;
 import com.example.gtj_sd_dg240.utils.Optimized10ElementTrimmedMeanUtils;
@@ -67,6 +68,8 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
     /** 路径编号（1~10）-> 滑动的距离序列 / 信号序列（已按设备校准）。 */
     private final Map<Integer, List<Integer>> pathDisp = new LinkedHashMap<>();
     private final Map<Integer, List<Integer>> pathSig = new LinkedHashMap<>();
+    /** 路径编号 -> 采集结束时剔除的异常点数。 */
+    private final Map<Integer, Integer> pathRemoved = new LinkedHashMap<>();
     private final Map<Integer, ScanPointFinder.Curve> curves = new LinkedHashMap<>();
     /** 人工微调后的测点下标（优先于自动寻点结果）。 */
     private final Map<String, Integer> manualIndex = new LinkedHashMap<>();
@@ -210,8 +213,9 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
 
     /** 实时显示当前蓝牙数据（滑动的距离 / 原始信号 / 校准后信号 / 平均信号）。 */
     private void showRealtime(int position, int rawSignal, int signalValue, int tempSignal) {
-        binding.tvSignal.setText("实时数据：距离 " + position + " ， 信号 " + tempSignal
-                + "（原始 " + rawSignal + "，校准 " + signalValue + "）");
+        //固定两行，避免文本长度变化导致左栏上下跳动
+        binding.tvSignal.setText("距离 " + position + "　信号 " + tempSignal
+                + "\n原始 " + rawSignal + "　校准 " + signalValue);
     }
 
     /**
@@ -231,7 +235,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
             final int disp = position;
             final int sig = signal;
             mainHandler.post(() -> binding.tvCollectState.setText(
-                    "采集中… 已收 " + size + " 点（距离 " + disp + "，信号 " + sig + "）"));
+                    "采集中… 已收 " + size + " 点\n距离 " + disp + "　信号 " + sig));
         }
     }
 
@@ -239,7 +243,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
     private void initBluetooth() {
         spMac = SPUtils.getInstance().getString(SP_BLE_MAC);
         if (TextUtils.isEmpty(spMac)) {
-            binding.tvSignal.setText("实时数据：未绑定蓝牙设备，请先在设置中连接");
+            binding.tvSignal.setText("未绑定蓝牙设备\n请先在设置中连接");
             return;
         }
         bleConnectStatusListener = new BleConnectStatusListener() {
@@ -255,7 +259,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
                     BluetoothManager.unNotifyBluetoothDevice(spMac);
                     mainHandler.post(() -> {
                         binding.navigationBar.setIvBluetooth(false);
-                        binding.tvSignal.setText("实时数据：蓝牙已断开");
+                        binding.tvSignal.setText("蓝牙已断开");
                     });
                 }
             }
@@ -292,7 +296,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
             TextView tv = new TextView(this);
             tv.setLayoutParams(new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-            int pad = SizeUtils.dp2px(5);
+            int pad = SizeUtils.dp2px(3);
             tv.setPadding(pad, pad, pad, pad);
             tv.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
             final int path = p;
@@ -311,7 +315,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
         collecting = true;
         binding.btnStartStop.setText("停止采集");
         binding.tvCollectState.setTextColor(getColor(R.color.color006F5F));
-        binding.tvCollectState.setText("采集中… 请按指导匀速推拉探头");
+        binding.tvCollectState.setText("采集中…\n请按指导匀速推拉探头");
         ToastUtils.showShort("开始采集路径 " + currentPath);
     }
 
@@ -325,13 +329,26 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
             refreshStepPanel();
             return;
         }
-        pathDisp.put(currentPath, new ArrayList<>(bufferDisp));
-        pathSig.put(currentPath, new ArrayList<>(bufferSig));
+        //剔除设备偶发错帧产生的异常点（孤立跳点 / 极端值），正常峰谷不受影响
+        AbnormalPointFilter.Result cleaned = AbnormalPointFilter.clean(bufferDisp, bufferSig);
+        if (cleaned.sig.size() < MIN_POINTS) {
+            bufferDisp.clear();
+            bufferSig.clear();
+            ToastUtils.showShort("剔除异常点后数据过少（需≥" + MIN_POINTS + " 点），请重新采集");
+            refreshStepPanel();
+            return;
+        }
+        pathDisp.put(currentPath, cleaned.disp);
+        pathSig.put(currentPath, cleaned.sig);
+        pathRemoved.put(currentPath, cleaned.removed);
         bufferDisp.clear();
         bufferSig.clear();
         clearManualOfPath(currentPath);
         recomputeAll();
         CustomMediaPlayer.startSpeaking(this, mediaPlayer, 1);
+        if (cleaned.removed > 0) {
+            ToastUtils.showShort("已剔除 " + cleaned.removed + " 个异常点");
+        }
         ToastUtils.showShort("路径 " + currentPath + " 采集完成，可复核测点后点「下一条」");
     }
 
@@ -460,15 +477,15 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
         ScanPointFinder.Curve c = curves.get(currentPath);
         if (sig == null) {
             binding.tvCollectState.setTextColor(getColor(R.color.colorFF9600));
-            binding.tvCollectState.setText("未采集：点击「开始采集」后按指导推拉探头");
+            binding.tvCollectState.setText("未采集\n点击「开始采集」后按指导推拉探头");
         } else if (c == null || !c.valid) {
             binding.tvCollectState.setTextColor(getColor(R.color.colorFF3B30));
-            binding.tvCollectState.setText("已采集 " + sig.size() + " 点，但数据不足以识别峰谷，请重采");
+            binding.tvCollectState.setText("已采集 " + sig.size() + " 点\n数据不足以识别峰谷，请重采");
         } else {
             boolean ok = c.isOk();
             binding.tvCollectState.setTextColor(getColor(ok ? R.color.color006F5F : R.color.colorFF9600));
-            binding.tvCollectState.setText("已采集 " + sig.size() + " 点；检测到 " + c.getTag()
-                    + "（期望 " + c.getExpect() + "）" + (ok ? "，结构正常" : "，结构异常，请复核或重采"));
+            binding.tvCollectState.setText("已采集 " + sig.size() + " 点　检测到 " + c.getTag()
+                    + "\n期望 " + c.getExpect() + "　" + (ok ? "结构正常" : "结构异常，请重采"));
         }
     }
 
@@ -488,14 +505,16 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
         curY = toDouble(sig);
         curX = toInt(disp);
         binding.chart.setCurve(curY, curX);
+        Integer removed = pathRemoved.get(currentPath);
+        String removedText = removed != null && removed > 0 ? "，剔除异常 " + removed + " 点" : "";
         ScanPointFinder.Curve c = curves.get(currentPath);
         if (c != null && c.valid) {
             binding.chart.setStructure(c.peaks, c.valleys);
             binding.tvCurveTitle.setText("路径 " + currentPath + " 曲线（" + c.getTag()
-                    + "，期望 " + c.getExpect() + "，剔除开头 " + c.cut + " 点）");
+                    + "，期望 " + c.getExpect() + "，剔除开头 " + c.cut + " 点" + removedText + "）");
         } else {
             binding.chart.setStructure(new int[0], new int[0]);
-            binding.tvCurveTitle.setText("路径 " + currentPath + " 曲线（" + sig.size() + " 点）");
+            binding.tvCurveTitle.setText("路径 " + currentPath + " 曲线（" + sig.size() + " 点" + removedText + "）");
         }
         List<CurveChartView.Mark> marks = buildMarks();
         binding.chart.setMarks(marks, indexOfCol(marks, selectedCol));
@@ -851,6 +870,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
             }
             pathDisp.remove(currentPath);
             pathSig.remove(currentPath);
+            pathRemoved.remove(currentPath);
             clearManualOfPath(currentPath);
             recomputeAll();
             startCollect();
@@ -914,6 +934,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
     private void clearAll() {
         pathDisp.clear();
         pathSig.clear();
+        pathRemoved.clear();
         curves.clear();
         manualIndex.clear();
         bufferDisp.clear();

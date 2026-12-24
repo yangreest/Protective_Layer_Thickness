@@ -39,7 +39,7 @@
             android:layout_width="match_parent"
             android:layout_height="1px"
             android:layout_above="@+id/layout_1"
-            android:background="#BABABA" />
+            android:background="@color/colorDDD" />
 
         <RelativeLayout
             android:id="@+id/layout_1"
@@ -58,28 +58,28 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:background="@drawable/btn_dialog_left_selector"
+                    android:background="@drawable/bg_dialog_flat"
                     android:paddingLeft="10dp"
                     android:paddingRight="10dp"
                     android:text="确定确定"
-                    android:textColor="@drawable/btn_dialog_text_selector"
+                    android:textColor="@color/btn_dialog_text_primary"
                     android:textSize="16dp" />
 
                 <TextView
                     android:layout_width="1px"
                     android:layout_height="match_parent"
-                    android:background="#BABABA" />
+                    android:background="@color/colorDDD" />
 
                 <Button
                     android:id="@+id/btn_dialog_right"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:background="@drawable/btn_dialog_right_selector"
+                    android:background="@drawable/bg_dialog_flat"
                     android:paddingLeft="10dp"
                     android:paddingRight="10dp"
                     android:text="取消"
-                    android:textColor="@drawable/btn_dialog_text_selector"
+                    android:textColor="@color/btn_dialog_text_secondary"
                     android:textSize="16dp" />
             </LinearLayout>
 
@@ -88,11 +88,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="@drawable/btn_dialog_ok_selector"
+                android:background="@drawable/bg_dialog_flat"
                 android:paddingLeft="10dp"
                 android:paddingRight="10dp"
                 android:text="取消"
-                android:textColor="@drawable/btn_dialog_text_selector"
+                android:textColor="@color/btn_dialog_text_primary"
                 android:textSize="16dp"
                 android:visibility="gone" />
         </RelativeLayout>

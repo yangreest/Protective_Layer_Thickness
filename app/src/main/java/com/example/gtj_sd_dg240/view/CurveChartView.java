@@ -104,7 +104,9 @@ public class CurveChartView extends View {
         padTop = SizeUtils.dp2px(18);
         padBottom = SizeUtils.dp2px(24);
         linePaint.setStyle(Paint.Style.STROKE);
-        linePaint.setStrokeWidth(SizeUtils.dp2px(1.5f));
+        linePaint.setStrokeWidth(SizeUtils.dp2px(1f));
+        linePaint.setStrokeJoin(Paint.Join.ROUND);
+        linePaint.setStrokeCap(Paint.Cap.ROUND);
         gridPaint.setStyle(Paint.Style.STROKE);
         gridPaint.setStrokeWidth(1);
         gridPaint.setColor(COLOR_GRID);
@@ -177,8 +179,12 @@ public class CurveChartView extends View {
         if (margin <= 0) {
             margin = Math.max(Math.abs(max) * 0.05, 1);
         }
-        yMin = min - margin;
+        //纵轴从 0 起（不出现负数刻度）；仅当数据本身含负值时才向下留白
+        yMin = min < 0 ? min - margin : 0;
         yMax = max + margin;
+        if (yMax <= yMin) {
+            yMax = yMin + 1;
+        }
     }
 
     private float xOf(int index) {

@@ -16,8 +16,9 @@
             android:layout_marginTop="25dip"
             android:gravity="center"
             android:text="密码登录"
-            android:textColor="@color/color000"
-            android:textSize="18dip" />
+            android:textColor="@color/color006F5F"
+            android:textSize="18dip"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/et_password"
@@ -42,7 +43,7 @@
             android:layout_width="match_parent"
             android:layout_height="1px"
             android:layout_above="@+id/layout_bottom"
-            android:background="#BABABA" />
+            android:background="@color/colorDDD" />
 
         <LinearLayout
             android:id="@+id/layout_bottom"
@@ -56,28 +57,28 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="@drawable/btn_dialog_left_selector"
+                android:background="@drawable/bg_dialog_flat"
                 android:paddingLeft="10dp"
                 android:paddingRight="10dp"
                 android:text="取消"
-                android:textColor="@drawable/btn_dialog_text_selector"
+                android:textColor="@color/btn_dialog_text_secondary"
                 android:textSize="16dip" />
 
             <TextView
                 android:layout_width="1px"
                 android:layout_height="match_parent"
-                android:background="#BABABA" />
+                android:background="@color/colorDDD" />
 
             <Button
                 android:id="@+id/btn_dialog_right"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="@drawable/btn_dialog_right_selector"
+                android:background="@drawable/bg_dialog_flat"
                 android:paddingLeft="10dp"
                 android:paddingRight="10dp"
                 android:text="确定"
-                android:textColor="@drawable/btn_dialog_text_selector"
+                android:textColor="@color/btn_dialog_text_primary"
                 android:textSize="16dip" />
         </LinearLayout>
     </RelativeLayout>

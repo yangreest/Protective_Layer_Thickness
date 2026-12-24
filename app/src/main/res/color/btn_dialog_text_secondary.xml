@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 弹窗「取消」类次要操作文字：中性灰，按下加深 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/color333" android:state_pressed="true" />
+    <item android:color="@color/color666" />
+</selector>
