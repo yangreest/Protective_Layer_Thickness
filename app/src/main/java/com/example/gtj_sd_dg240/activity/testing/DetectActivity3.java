@@ -1,7 +1,10 @@
 package com.example.gtj_sd_dg240.activity.testing;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.pm.PackageManager;
 import android.media.MediaPlayer;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -19,22 +22,30 @@ import com.blankj.utilcode.util.ToastUtils;
 import com.example.gtj_sd_dg240.R;
 import com.example.gtj_sd_dg240.activity.start.BaseActivity;
 import com.example.gtj_sd_dg240.databinding.ActDetect3Binding;
+import com.example.gtj_sd_dg240.model.ProtectRecordBean;
 import com.example.gtj_sd_dg240.model.ScanPointBean;
 import com.example.gtj_sd_dg240.utils.Aa55FrameDataProcessor;
 import com.example.gtj_sd_dg240.utils.AbnormalPointFilter;
 import com.example.gtj_sd_dg240.utils.CustomMediaPlayer;
 import com.example.gtj_sd_dg240.utils.InversionModel;
 import com.example.gtj_sd_dg240.utils.Optimized10ElementTrimmedMeanUtils;
+import com.example.gtj_sd_dg240.utils.ProtectRecordExporter;
+import com.example.gtj_sd_dg240.utils.ProtectRecordStore;
 import com.example.gtj_sd_dg240.utils.ScanPointFinder;
 import com.example.gtj_sd_dg240.utils.StringUtils;
 import com.example.gtj_sd_dg240.view.CurveChartView;
+import com.example.gtj_sd_dg240.view.RecordListDialog;
 import com.example.gtj_sd_dg240.view.StyleAlertDialog;
+import com.example.gtj_sd_dg240.view.StyleInputDialog;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.inuker.bluetooth.library.BluetoothManager;
 import com.inuker.bluetooth.library.Constants;
 import com.inuker.bluetooth.library.connect.listener.BleConnectStatusListener;
 import com.inuker.bluetooth.library.connect.response.BleNotifyResponse;
+
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -63,11 +74,16 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
     private static final String INFO_DEFAULT = "点击曲线上的测点可选中，按住可左右拖动微调";
     /** 蓝牙设备 MAC 的本地存储键。 */
     private static final String SP_BLE_MAC = "bluetooth-mac";
+    /** 导出记录到公共目录时的存储权限请求码（仅 Android 9 及以下需要）。 */
+    private static final int REQ_EXPORT_STORAGE = 101;
 
     // ------------------------------------------------------------------ 数据
     /** 路径编号（1~10）-> 滑动的距离序列 / 信号序列（已按设备校准）。 */
     private final Map<Integer, List<Integer>> pathDisp = new LinkedHashMap<>();
     private final Map<Integer, List<Integer>> pathSig = new LinkedHashMap<>();
+    /** 路径编号 -> 设备原始采集的距离 / 信号序列（未做异常点剔除，仅存档备查）。 */
+    private final Map<Integer, List<Integer>> pathRawDisp = new LinkedHashMap<>();
+    private final Map<Integer, List<Integer>> pathRawSig = new LinkedHashMap<>();
     /** 路径编号 -> 采集结束时剔除的异常点数。 */
     private final Map<Integer, Integer> pathRemoved = new LinkedHashMap<>();
     private final Map<Integer, ScanPointFinder.Curve> curves = new LinkedHashMap<>();
@@ -89,6 +105,12 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
     private ScanPointFinder.ExtractResult extractResult;
     private InversionModel.Result lastResult;
     private Map<String, Double> lastComponents = new LinkedHashMap<>();
+    private List<String> lastWarnings = new ArrayList<>();
+    /** 当前记录名称（已保存或已加载），为空表示尚未命名。 */
+    private String recordName = "";
+    /** 存在未保存的改动。 */
+    private boolean dataDirty;
+    private RecordListDialog recordDialog;
 
     private int currentPath = 1;
     private String selectedCol = "";
@@ -136,11 +158,14 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
         binding.btnNudgeRight.setOnClickListener(this::onViewClicked);
         binding.btnResetPoint.setOnClickListener(this::onViewClicked);
         binding.btnReanalyze.setOnClickListener(this::onViewClicked);
+        binding.btnSave.setOnClickListener(this::onViewClicked);
+        binding.btnRecords.setOnClickListener(this::onViewClicked);
         binding.btnClear.setOnClickListener(this::onViewClicked);
         binding.btnBack.setOnClickListener(this::onViewClicked);
         refreshStepPanel();
         refreshChart();
         refreshResult();
+        refreshRecordPanel();
     }
 
     // ------------------------------------------------------------------ 初始化
@@ -314,6 +339,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
         bufferSig.clear();
         collecting = true;
         binding.btnStartStop.setText("停止采集");
+        refreshRecordPanel();
         binding.tvCollectState.setTextColor(getColor(R.color.color006F5F));
         binding.tvCollectState.setText("采集中…\n请按指导匀速推拉探头");
         ToastUtils.showShort("开始采集路径 " + currentPath);
@@ -322,6 +348,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
     private void stopCollect() {
         collecting = false;
         binding.btnStartStop.setText("开始采集");
+        refreshRecordPanel();
         if (bufferSig.size() < MIN_POINTS) {
             bufferDisp.clear();
             bufferSig.clear();
@@ -329,6 +356,9 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
             refreshStepPanel();
             return;
         }
+        //原始采集数据先留存（不做任何清洗），随记录一并存档
+        List<Integer> rawDisp = new ArrayList<>(bufferDisp);
+        List<Integer> rawSig = new ArrayList<>(bufferSig);
         //剔除设备偶发错帧产生的异常点（孤立跳点 / 极端值），正常峰谷不受影响
         AbnormalPointFilter.Result cleaned = AbnormalPointFilter.clean(bufferDisp, bufferSig);
         if (cleaned.sig.size() < MIN_POINTS) {
@@ -340,16 +370,23 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
         }
         pathDisp.put(currentPath, cleaned.disp);
         pathSig.put(currentPath, cleaned.sig);
+        pathRawDisp.put(currentPath, rawDisp);
+        pathRawSig.put(currentPath, rawSig);
         pathRemoved.put(currentPath, cleaned.removed);
         bufferDisp.clear();
         bufferSig.clear();
         clearManualOfPath(currentPath);
+        dataDirty = true;
         recomputeAll();
         CustomMediaPlayer.startSpeaking(this, mediaPlayer, 1);
         if (cleaned.removed > 0) {
             ToastUtils.showShort("已剔除 " + cleaned.removed + " 个异常点");
         }
         ToastUtils.showShort("路径 " + currentPath + " 采集完成，可复核测点后点「下一条」");
+        //10 条路径全部采集完成 → 提示命名并保存记录
+        if (pathSig.size() >= ScanPointFinder.PATH_COUNT) {
+            showSaveDialog(null);
+        }
     }
 
     private void clearManualOfPath(int path) {
@@ -462,6 +499,20 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
             tv.setBackgroundColor(getColor(cur ? R.color.colorF2F8F8 : R.color.colorFFF));
             tv.setTextColor(getColor(cur ? R.color.color006F5F : R.color.color333));
         }
+        refreshRecordPanel();
+    }
+
+    /** 刷新记录名与「保存记录」按钮状态（10 条路径全部采集完成后才允许保存）。 */
+    private void refreshRecordPanel() {
+        boolean complete = pathSig.size() >= ScanPointFinder.PATH_COUNT;
+        boolean canSave = complete && !collecting;
+        binding.btnSave.setEnabled(canSave);
+        binding.btnSave.setBackgroundResource(canSave
+                ? R.drawable.bg_button_btn_green : R.drawable.bg_button_gray);
+        String state = TextUtils.isEmpty(recordName)
+                ? "记录：未保存"
+                : "记录：" + recordName + (dataDirty ? "（有未保存修改）" : "");
+        binding.tvRecordName.setText(state);
     }
 
     private void refreshStepPanel() {
@@ -628,6 +679,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
             }
             updatePointInfo();
             if (finished) {
+                dataDirty = true;
                 recomputeAll();   //拖动结束即重新反演
             }
         }
@@ -686,6 +738,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
             return;
         }
         manualIndex.remove(selectedCol);
+        dataDirty = true;
         recomputeAll();
         ToastUtils.showShort(selectedCol + " 已恢复为自动寻点");
     }
@@ -693,6 +746,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
     // ------------------------------------------------------------------ 结果
 
     private void refreshResult() {
+        lastWarnings = new ArrayList<>();
         if (extractResult == null) {
             binding.tvResultMain.setText("等待采集数据…");
             binding.tvResultAux.setText("");
@@ -796,36 +850,8 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
         binding.tvResultAux.setText(aux.toString());
 
         //告警
-        List<String> warns = new ArrayList<>();
-        if (!missing.isEmpty()) {
-            warns.add("以下分量测点不足，未参与反演：" + TextUtils.join("、", missing));
-        }
-        if (result.nComp < model.getComponentCount()) {
-            warns.add("参与反演的分量仅 " + result.nComp + "/" + model.getComponentCount() + " 个，结果可靠性下降");
-        }
-        if (ambiguous) {
-            warns.add("判别模糊：置信比 " + String.format("%.2f", result.gap) + " 低于阈值 "
-                    + String.format("%.2f", model.getAmbigRatio()) + "，直径判别不可靠，建议复测");
-        }
-        if (result.hAtBound) {
-            warns.add("保护层解触及搜索边界（" + InversionModel.H_MIN + "~" + InversionModel.H_MAX + " mm），结果不可信");
-        }
-        if (hShow < InversionModel.H_VALID_MIN || hShow > InversionModel.H_VALID_MAX) {
-            warns.add("保护层 " + String.format("%.2f", hShow) + " mm 超出标定有效范围 "
-                    + InversionModel.H_VALID_MIN + "~" + InversionModel.H_VALID_MAX + " mm，属外推");
-        }
-        int review = ScanPointFinder.reviewPointCount(points);
-        if (review > 0) {
-            warns.add("有 " + review + " 个测点自动寻点存疑（曲线上标 ?），请人工复核或微调");
-        }
-        for (String bad : extractResult.pairBad) {
-            warns.add("正反两次测量峰数不一致：" + bad);
-        }
-        if (extractResult.v1Deviation > ScanPointFinder.V1_DEV_LIMIT) {
-            warns.add("V1 的 5~8 号路径与 1~4 号路径均值偏差 "
-                    + String.format("%.1f", extractResult.v1Deviation) + "%，以 1~4 号路径为准");
-        }
-        binding.tvWarning.setText(warns.isEmpty() ? "无告警" : TextUtils.join("\n", warns));
+        lastWarnings = buildWarnings(missing, result, hShow, points);
+        binding.tvWarning.setText(lastWarnings.isEmpty() ? "无告警" : TextUtils.join("\n", lastWarnings));
 
         //候选直径排序
         StringBuilder table = new StringBuilder();
@@ -853,6 +879,41 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
         binding.tvResultResidual.setText(res.toString());
     }
 
+    /** 界面告警列表（保存记录时随结果快照一并存档）。 */
+    private List<String> buildWarnings(List<String> missing, InversionModel.Result result, double hShow,
+                                       Map<String, ScanPointBean> points) {
+        List<String> warns = new ArrayList<>();
+        if (!missing.isEmpty()) {
+            warns.add("以下分量测点不足，未参与反演：" + TextUtils.join("、", missing));
+        }
+        if (result.nComp < model.getComponentCount()) {
+            warns.add("参与反演的分量仅 " + result.nComp + "/" + model.getComponentCount() + " 个，结果可靠性下降");
+        }
+        if (model.isAmbiguous(result)) {
+            warns.add("判别模糊：置信比 " + String.format("%.2f", result.gap) + " 低于阈值 "
+                    + String.format("%.2f", model.getAmbigRatio()) + "，直径判别不可靠，建议复测");
+        }
+        if (result.hAtBound) {
+            warns.add("保护层解触及搜索边界（" + InversionModel.H_MIN + "~" + InversionModel.H_MAX + " mm），结果不可信");
+        }
+        if (hShow < InversionModel.H_VALID_MIN || hShow > InversionModel.H_VALID_MAX) {
+            warns.add("保护层 " + String.format("%.2f", hShow) + " mm 超出标定有效范围 "
+                    + InversionModel.H_VALID_MIN + "~" + InversionModel.H_VALID_MAX + " mm，属外推");
+        }
+        int review = ScanPointFinder.reviewPointCount(points);
+        if (review > 0) {
+            warns.add("有 " + review + " 个测点自动寻点存疑（曲线上标 ?），请人工复核或微调");
+        }
+        for (String bad : extractResult.pairBad) {
+            warns.add("正反两次测量峰数不一致：" + bad);
+        }
+        if (extractResult.v1Deviation > ScanPointFinder.V1_DEV_LIMIT) {
+            warns.add("V1 的 5~8 号路径与 1~4 号路径均值偏差 "
+                    + String.format("%.1f", extractResult.v1Deviation) + "%，以 1~4 号路径为准");
+        }
+        return warns;
+    }
+
     // ------------------------------------------------------------------ 点击
 
     public void onViewClicked(View view) {
@@ -870,8 +931,11 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
             }
             pathDisp.remove(currentPath);
             pathSig.remove(currentPath);
+            pathRawDisp.remove(currentPath);
+            pathRawSig.remove(currentPath);
             pathRemoved.remove(currentPath);
             clearManualOfPath(currentPath);
+            dataDirty = true;
             recomputeAll();
             startCollect();
         } else if (id == binding.btnPrevPath.getId()) {
@@ -898,8 +962,13 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
                 return;
             }
             manualIndex.clear();
+            dataDirty = true;
             recomputeAll();
             ToastUtils.showShort("已按自动寻点重新计算");
+        } else if (id == binding.btnSave.getId()) {
+            showSaveDialog(view);
+        } else if (id == binding.btnRecords.getId()) {
+            showRecordList(view);
         } else if (id == binding.btnClear.getId()) {
             if (collecting) {
                 warnCollecting(view, "清空数据");
@@ -917,7 +986,7 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
                 warnCollecting(view, "退出");
                 return;
             }
-            if (pathSig.isEmpty()) {
+            if (pathSig.isEmpty() || !dataDirty) {
                 finish();
                 return;
             }
@@ -934,6 +1003,8 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
     private void clearAll() {
         pathDisp.clear();
         pathSig.clear();
+        pathRawDisp.clear();
+        pathRawSig.clear();
         pathRemoved.clear();
         curves.clear();
         manualIndex.clear();
@@ -942,12 +1013,317 @@ public class DetectActivity3 extends BaseActivity<ActDetect3Binding> {
         extractResult = null;
         lastResult = null;
         lastComponents = new LinkedHashMap<>();
+        recordName = "";
+        dataDirty = false;
         selectedCol = "";
         refreshPathList();
         refreshStepPanel();
         refreshChart();
         refreshResult();
         ToastUtils.showShort("已清空");
+    }
+
+    // ------------------------------------------------------------------ 记录保存与加载
+
+    /**
+     * 弹出命名对话框并保存记录（仅当 10 条路径全部采集完成后可用）。
+     *
+     * @param trigger 触发控件，可为 null
+     */
+    private void showSaveDialog(View trigger) {
+        if (collecting) {
+            warnCollecting(trigger, "保存记录");
+            return;
+        }
+        if (pathSig.size() < ScanPointFinder.PATH_COUNT) {
+            ToastUtils.showShort("需完成全部 " + ScanPointFinder.PATH_COUNT + " 条路径采集后才能保存");
+            return;
+        }
+        StyleInputDialog dialog = new StyleInputDialog(this);
+        dialog.setTitleText("保存记录")
+                .setHint("请输入记录名称")
+                .setDefaultText(TextUtils.isEmpty(recordName) ? defaultRecordName() : recordName)
+                .setTip("同名记录将被覆盖")
+                .setConfirmListener(text -> {
+                    if (TextUtils.isEmpty(text)) {
+                        ToastUtils.showShort("记录名称不能为空");
+                        return;
+                    }
+                    dialog.dismiss();
+                    saveRecord(text);
+                })
+                .show();
+    }
+
+    private void saveRecord(String name) {
+        //同名记录：非当前记录时需确认覆盖
+        if (ProtectRecordStore.exists(this, name) && !name.equals(recordName)) {
+            StyleAlertDialog dialog = new StyleAlertDialog(this, "red");
+            dialog.setContent("已存在同名记录「" + name + "」，是否覆盖？")
+                    .setLeftButton("取消", v -> dialog.dismiss())
+                    .setRightButton("覆盖", v -> {
+                        dialog.dismiss();
+                        doSaveRecord(name);
+                    }).show();
+            return;
+        }
+        doSaveRecord(name);
+    }
+
+    private void doSaveRecord(String name) {
+        ProtectRecordBean bean = buildRecord(name);
+        progressiveDialog.setTvContent("保存中…").show();
+        executorService.submit(() -> {
+            ProtectRecordBean saved = ProtectRecordStore.save(this, bean);
+            uiHandler.post(() -> {
+                progressiveDialog.dismiss();
+                if (saved == null) {
+                    ToastUtils.showShort("保存失败，请检查存储空间");
+                    return;
+                }
+                recordName = saved.name;
+                dataDirty = false;
+                refreshRecordPanel();
+                ToastUtils.showShort("已保存：" + saved.name);
+            });
+        });
+    }
+
+    /** 组装记录：原始采集数据 + 清洗后数据 + 人工微调 + 结果快照。 */
+    private ProtectRecordBean buildRecord(String name) {
+        ProtectRecordBean bean = new ProtectRecordBean();
+        bean.name = name;
+        bean.saveMillis = System.currentTimeMillis();
+        bean.saveTime = StringUtils.getTime(bean.saveMillis, "yyyy-MM-dd HH:mm:ss");
+        bean.pathDisp = copyIntMap(pathDisp);
+        bean.pathSig = copyIntMap(pathSig);
+        bean.pathRawDisp = copyIntMap(pathRawDisp);
+        bean.pathRawSig = copyIntMap(pathRawSig);
+        bean.pathRemoved = new LinkedHashMap<>(pathRemoved);
+        bean.manualIndex = new LinkedHashMap<>(manualIndex);
+        bean.result = buildResultSnapshot();
+        return bean;
+    }
+
+    /** 当前界面结果快照（加载后仅用于列表摘要与核对，界面结果由数据重新计算）。 */
+    private ProtectRecordBean.ResultSnapshot buildResultSnapshot() {
+        ProtectRecordBean.ResultSnapshot snapshot = new ProtectRecordBean.ResultSnapshot();
+        if (extractResult != null) {
+            for (String col : ScanPointFinder.ALL_COLS) {
+                ScanPointBean bean = extractResult.points.get(col);
+                if (bean == null) {
+                    continue;
+                }
+                ProtectRecordBean.PointSnapshot point = new ProtectRecordBean.PointSnapshot();
+                point.col = bean.col;
+                point.group = bean.group;
+                point.path = bean.path;
+                point.valley = bean.valley;
+                point.index = bean.index;
+                point.value = bean.value;
+                point.review = bean.review;
+                point.manual = bean.manual;
+                point.note = bean.note;
+                snapshot.points.add(point);
+            }
+        }
+        snapshot.components = new LinkedHashMap<>(lastComponents);
+        snapshot.warnings = new ArrayList<>(lastWarnings);
+        InversionModel.Result result = lastResult;
+        if (result != null) {
+            snapshot.valid = true;
+            snapshot.d = result.d;
+            snapshot.h = result.h;
+            snapshot.bias = model == null ? 0 : model.getBias(result.d);
+            snapshot.hShow = result.h + snapshot.bias;
+            snapshot.secondD = result.secondD;
+            snapshot.secondRms = result.secondRms;
+            snapshot.gap = result.gap;
+            snapshot.rms = result.rms;
+            snapshot.rmsLog = result.rmsLog;
+            snapshot.nComp = result.nComp;
+            snapshot.ambiguous = model != null && model.isAmbiguous(result);
+            snapshot.hAtBound = result.hAtBound;
+        }
+        return snapshot;
+    }
+
+    /** 读取已保存记录并以列表弹窗展示。 */
+    private void showRecordList(View trigger) {
+        if (collecting) {
+            warnCollecting(trigger, "查看历史记录");
+            return;
+        }
+        progressiveDialog.setTvContent("读取中…").show();
+        executorService.submit(() -> {
+            List<ProtectRecordBean> records = ProtectRecordStore.list(this);
+            uiHandler.post(() -> {
+                progressiveDialog.dismiss();
+                if (recordDialog != null && recordDialog.isShowing()) {
+                    recordDialog.dismiss();
+                }
+                recordDialog = new RecordListDialog(this);
+                recordDialog.setData(records)
+                        .setOnRecordListener(new RecordListDialog.OnRecordListener() {
+                            @Override
+                            public void onLoad(ProtectRecordBean bean) {
+                                confirmLoadRecord(bean);
+                            }
+
+                            @Override
+                            public void onDelete(ProtectRecordBean bean) {
+                                deleteRecord(bean);
+                            }
+
+                            @Override
+                            public void onExport(List<ProtectRecordBean> records) {
+                                exportRecords(records);
+                            }
+                        }).show();
+            });
+        });
+    }
+
+    private void confirmLoadRecord(ProtectRecordBean bean) {
+        if (bean == null) {
+            return;
+        }
+        if (!pathSig.isEmpty() && dataDirty) {
+            StyleAlertDialog dialog = new StyleAlertDialog(this, "red");
+            dialog.setContent("当前数据尚未保存，加载「" + bean.name + "」将覆盖当前数据，确定继续？")
+                    .setLeftButton("取消", v -> dialog.dismiss())
+                    .setRightButton("加载", v -> {
+                        dialog.dismiss();
+                        applyRecord(bean);
+                    }).show();
+            return;
+        }
+        applyRecord(bean);
+    }
+
+    /** 载入记录：恢复数据与人工微调后重新寻点与反演，界面结果与保存时一致。 */
+    private void applyRecord(ProtectRecordBean bean) {
+        pathDisp.clear();
+        pathSig.clear();
+        pathRawDisp.clear();
+        pathRawSig.clear();
+        pathRemoved.clear();
+        manualIndex.clear();
+        putIntMap(pathDisp, bean.pathDisp);
+        putIntMap(pathSig, bean.pathSig);
+        putIntMap(pathRawDisp, bean.pathRawDisp);
+        putIntMap(pathRawSig, bean.pathRawSig);
+        if (bean.pathRemoved != null) {
+            pathRemoved.putAll(bean.pathRemoved);
+        }
+        if (bean.manualIndex != null) {
+            manualIndex.putAll(bean.manualIndex);
+        }
+        bufferDisp.clear();
+        bufferSig.clear();
+        recordName = bean.name == null ? "" : bean.name;
+        dataDirty = false;
+        currentPath = 1;
+        selectedCol = "";
+        recomputeAll();
+        ToastUtils.showShort(pathSig.isEmpty() ? "记录「" + recordName + "」无有效数据" : "已加载：" + recordName);
+    }
+
+    private void deleteRecord(ProtectRecordBean bean) {
+        StyleAlertDialog dialog = new StyleAlertDialog(this, "red");
+        dialog.setContent("确定删除记录「" + bean.name + "」？删除后不可恢复。")
+                .setLeftButton("取消", v -> dialog.dismiss())
+                .setRightButton("删除", v -> {
+                    dialog.dismiss();
+                    executorService.submit(() -> {
+                        boolean ok = ProtectRecordStore.delete(this, bean.fileName);
+                        List<ProtectRecordBean> records = ProtectRecordStore.list(this);
+                        uiHandler.post(() -> {
+                            ToastUtils.showShort(ok ? "已删除：" + bean.name : "删除失败");
+                            if (ok && !pathSig.isEmpty() && TextUtils.equals(recordName, bean.name)) {
+                                //内存中的数据已无对应文件，按未保存处理
+                                dataDirty = true;
+                                refreshRecordPanel();
+                            }
+                            if (recordDialog != null && recordDialog.isShowing()) {
+                                recordDialog.setData(records);
+                            }
+                        });
+                    });
+                }).show();
+    }
+
+    /** 导出勾选的记录到公共「下载/保护层记录」目录（任意文件管理器可见）。 */
+    private void exportRecords(List<ProtectRecordBean> records) {
+        if (records == null || records.isEmpty()) {
+            ToastUtils.showShort("请先勾选要导出的记录");
+            return;
+        }
+        if (!ensureStoragePermission()) {
+            return;
+        }
+        progressiveDialog.setTvContent("导出中…").show();
+        executorService.submit(() -> {
+            int okCount = 0;
+            List<String> failedNames = new ArrayList<>();
+            for (ProtectRecordBean bean : records) {
+                if (ProtectRecordExporter.export(this, bean) != null) {
+                    okCount++;
+                } else {
+                    failedNames.add(bean.name);
+                }
+            }
+            final int ok = okCount;
+            final List<String> failed = failedNames;
+            uiHandler.post(() -> {
+                progressiveDialog.dismiss();
+                if (recordDialog != null && recordDialog.isShowing()) {
+                    recordDialog.clearSelection();
+                }
+                if (failed.isEmpty()) {
+                    ToastUtils.showLong("已导出 " + ok + " 条到 下载/" + ProtectRecordExporter.EXPORT_FOLDER);
+                } else {
+                    ToastUtils.showLong("成功 " + ok + " 条，失败：" + TextUtils.join("、", failed));
+                }
+            });
+        });
+    }
+
+    /** Android 10+ 走 MediaStore 无需权限；Android 9 及以下写公共目录需存储权限。 */
+    private boolean ensureStoragePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return true;
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED) {
+            return true;
+        }
+        ActivityCompat.requestPermissions(this,
+                new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_EXPORT_STORAGE);
+        ToastUtils.showShort("请授予存储权限后重新导出");
+        return false;
+    }
+
+    private static String defaultRecordName() {
+        return "记录_" + StringUtils.getTime(System.currentTimeMillis(), "yyyyMMdd_HHmmss");
+    }
+
+    private static Map<Integer, List<Integer>> copyIntMap(Map<Integer, List<Integer>> source) {
+        Map<Integer, List<Integer>> copy = new LinkedHashMap<>();
+        putIntMap(copy, source);
+        return copy;
+    }
+
+    private static void putIntMap(Map<Integer, List<Integer>> target, Map<Integer, List<Integer>> source) {
+        if (source == null) {
+            return;
+        }
+        for (Map.Entry<Integer, List<Integer>> entry : source.entrySet()) {
+            if (entry.getKey() == null || entry.getValue() == null) {
+                continue;
+            }
+            target.put(entry.getKey(), new ArrayList<>(entry.getValue()));
+        }
     }
 
     // ------------------------------------------------------------------ 工具
